@@ -1,0 +1,5151 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <title>피싱예방체험</title>
+
+  <style>
+    :root{
+      --bg1:#EAF6FF;
+      --bg2:#FFFFFF;
+      --primary:#2F8CFF;
+      --primary2:#6DB7FF;
+      --ink:#1F2430;
+      --muted:#7A8191;
+      --card:#FFFFFF;
+      --stroke:rgba(25,28,38,.10);
+      --radius:18px;
+
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+
+      /* Kakao-ish */
+      --kakao-bg:#BCD3E6;
+      --kakao-yellow:#FFE44D;
+      --kakao-yellow2:#FFE055;
+
+      /* Bars colors */
+      --c-verify:#2F8CFF;
+      --c-link:#6A2BD1;
+      --c-otp:#12B981;
+      --c-urgency:#F59E0B;
+      --c-money:#FB7185;
+      --c-context:#14B8A6;
+
+      /* ====== 전체 글씨 +0.5pt ====== */
+      --fontUp: 0.5pt;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, Arial, sans-serif;
+      color:var(--ink);
+      background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+      -webkit-text-size-adjust: 100%;
+      font-size: calc(16px + var(--fontUp));
+    }
+
+    .phone{width:100vw;height: calc(var(--vh, 1vh) * 100);background:#fff;overflow:hidden;position:relative;}
+    .app{height:100%;display:flex;flex-direction:column;min-height:0;}
+
+    header{
+      /* ✅ (요구사항1) 헤더 상하 간격 아주 약간 축소 */
+      padding: calc(12px + var(--sat)) 14px 10px;
+      background: rgba(255,255,255,.92);
+      border-bottom:1px solid var(--stroke);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      position:sticky; top:0; z-index:30;
+      backdrop-filter: blur(10px);
+    }
+
+    .fullscreen header{display:none}
+    .fullscreen main{padding:0; overflow:hidden}
+    .fullscreen .app{background:#000}
+
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo{white-space:nowrap;font-size: calc(18px + var(--fontUp));letter-spacing:-.02em;display:flex;align-items:baseline;gap:0;}
+    .brandStrong{font-weight:950;color:var(--primary);text-shadow: 0 1px 1px rgba(0,0,0,.10);}
+
+    /* 경찰과 함께하는 체험 네이비 */
+    .brandLight{
+      font-size: calc(15px + var(--fontUp)); /* +1pt 반영 */
+      font-weight:900;
+      color:rgba(11,43,91,.92);
+      margin-left:12px;
+    }
+
+    .subtitle{
+      font-size: calc(14px + var(--fontUp));
+      font-weight:950;color:rgba(31,36,48,.92);
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+      max-width:260px;letter-spacing:-.01em;
+    }
+
+    .iconbtn{
+      width:40px;height:40px;border-radius:12px;border:1px solid var(--stroke);
+      background:#fff;display:grid;place-items:center;cursor:pointer;user-select:none;
+      box-shadow: 0 8px 18px rgba(25,28,38,.08);
+      font-size: calc(16px + var(--fontUp));
+    }
+    .burger{width:18px;height:12px; position:relative}
+    .burger::before,.burger::after,.burger span{content:"";position:absolute;left:0;right:0;height:2px;border-radius:2px;background:rgba(31,36,48,.80);}
+    .burger::before{top:0}
+    .burger span{top:5px}
+    .burger::after{bottom:0}
+
+    main{
+      flex:1;min-height:0;overflow:auto;
+      padding:12px 12px calc(16px + var(--sab));
+      -webkit-overflow-scrolling: touch;
+      background: transparent;
+    }
+
+    .card{background:var(--card);border:1px solid var(--stroke);border-radius: var(--radius);box-shadow: 0 8px 18px rgba(25,28,38,.06);}
+    .caseList{display:flex;flex-direction:column;gap:10px}
+    .caseItem{padding:14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+    .caseBody{flex:1;min-width:0}
+    .caseTop{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .caseTitle{font-size: calc(15px + var(--fontUp));font-weight:950;line-height:1.25;margin:0 0 6px;letter-spacing:-.02em;word-break:keep-all}
+    .caseSub{margin:0;color:var(--muted);font-size: calc(12.5px + var(--fontUp));line-height:1.35}
+
+    .chip{
+      font-size: calc(12px + var(--fontUp));
+      font-weight:900;
+      padding:6px 12px;
+      border-radius:9px;
+      border:1px solid rgba(31,36,48,.08);
+      background: rgba(79,163,255,.16);
+      color:#2D70C9;
+      white-space:nowrap;
+    }
+    .chip.blue{background:rgba(79,163,255,.16); color:#2D70C9}
+    .chip.red{background:rgba(255,107,107,.16); color:#D45050}
+    .chip.green{background:rgba(43,196,138,.16); color:#1D9A6C}
+    .chip.orange{background:rgba(255,183,77,.22); color:#B86B1D}
+    .chip.purple{background:rgba(151,71,255,.14); color:#6A2BD1}
+
+    /* 키워드 */
+    .kwWord{
+      display:inline-block;
+      font-weight:950;
+      color:rgba(31,36,48,.90);
+      margin-right:10px;
+      letter-spacing:-.01em;
+      font-size: calc(13px + var(--fontUp));
+    }
+
+    .detailHead{padding:16px}
+    .detailHead h2{margin:0 0 8px;font-size: calc(18px + var(--fontUp));letter-spacing:-.02em}
+    .detailHead p{margin:0;color:var(--muted);font-size: calc(13px + var(--fontUp));line-height:1.5}
+    .cta{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+    .btn{border:none;padding:12px 14px;border-radius:16px;font-weight:950;cursor:pointer;user-select:none;letter-spacing:-.01em;font-size: calc(14px + var(--fontUp));}
+    .btn.primary{background: linear-gradient(180deg, var(--primary), var(--primary2));color:#fff;box-shadow: 0 14px 22px rgba(47,140,255,.22);}
+    .btn.ghost{background:#fff;border: 1px solid rgba(47,140,255,.28);color: var(--primary);}
+    .btn.block{width:100%}
+
+    /* 폴케어 버튼 입체감과 터치 축소 기능 */
+    .btn{transition: transform .06s ease, box-shadow .12s ease, filter .12s ease;}
+    .btn.primary{box-shadow: 0 8px 16px rgba(38,134,255,.22);}
+    .btn.primary:active{transform: scale(.97);filter: brightness(.98);}
+
+    /* === O / X 체험 버튼 === */
+    .btn.ox{
+      background: linear-gradient(180deg, rgba(160,235,206,.95), rgba(120,215,176,.95));
+      color: #fff;
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: 0 10px 18px rgba(43,196,138,.18);
+      font-weight:1000;
+    }
+    .btn.ox:active{transform: scale(.97);filter: brightness(.98);}
+
+    /* ox 퀴즈 슬라이드 크기 */
+.overlay.sheet{
+  align-items:center !important; 
+  justify-content:center !important;
+  padding: calc(8px + var(--sat)) 0 calc(8px + var(--sab)) !important;
+}
+
+.overlay.sheet .modal{
+  width:min(560px, 100%) !important;
+  border-radius:22px !important;
+
+  transform: translateY(0);
+
+  max-height: calc((var(--vh, 1vh) * 100) - (var(--sat) + var(--sab) + 16px)) !important;
+  overflow: auto !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+.overlay.sheet.show .modal{animation: sheetUp .18s ease;}
+@keyframes sheetUp{from{ transform: translateY(24px); opacity:0; }to{ transform: translateY(0); opacity:1; }}
+
+.infoBlock{padding:16px;display:flex;flex-direction:column;gap:10px}
+.infoBlock .row{display:flex;gap:12px;align-items:flex-start}
+.infoBlock .k{width:92px;flex:0 0 92px;color:var(--primary);font-weight:950;font-size: calc(13px + var(--fontUp))}
+.infoBlock .v{flex:1;font-size: calc(13px + var(--fontUp));line-height:1.5;color:rgba(31,36,48,.86)}
+.listDots{margin:0;padding-left:0;list-style:none;}
+.listDots li{margin:0px 0}
+
+
+/* 시작하기 버튼 아래 진한 선(그림자/테두리) 제거 */
+.overlay.sheet .modal button,
+.overlay.sheet .modal a.btn,
+.overlay.sheet .modal .btn{
+  -webkit-appearance:none;
+  appearance:none;
+  box-shadow:none !important;
+  border:0 !important;
+  outline:none !important;
+  background-image:none !important;
+}
+
+/* 버튼에 가짜 선을 만드는 ::after 같은 게 있으면 이것도 차단 */
+.overlay.sheet .modal button::after,
+.overlay.sheet .modal a.btn::after,
+.overlay.sheet .modal .btn::after{
+  content:none !important;
+  display:none !important;
+}
+
+    /* ====== 상단 배너 ====== */
+    .banner{
+      position:absolute;left:12px; right:12px;top: calc(10px + var(--sat));
+      background: rgba(90,90,96,.90);
+      color:#fff;border-radius: 18px;
+      box-shadow: 0 14px 30px rgba(0,0,0,.22);
+      padding:12px 14px;
+      display:flex;gap:0px;align-items:flex-start;
+      z-index:80;
+      opacity:0;transform: translateY(-10px);
+      pointer-events:none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    .banner{font-family:"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;}
+    .banner.show{opacity:1; transform: translateY(0); pointer-events:auto;}
+    .banner .ic{width:34px;height:34px;border-radius:12px;background: rgba(255,255,255,.16);display:grid;place-items:center;flex:0 0 34px;font-weight:1000;}
+    .banner .t1{font-weight:1000;font-size: calc(15px + var(--fontUp))}
+    .banner .t2{margin-top:2px;font-size: calc(15px + var(--fontUp));color:rgba(255,255,255,.82);line-height:1.35}
+
+    /* ====== 락(ㅎㅎ) ====== */
+    .pushGate{
+      height: calc(var(--vh, 1vh) * 100);
+      width:100%;
+      overflow:hidden;
+      background:
+        radial-gradient(900px 520px at 50% -10%, rgba(47,140,255,.28), transparent 55%),
+        linear-gradient(180deg, rgba(16,18,22,1), rgba(16,18,22,.92));
+      color:#fff;
+      position:relative;
+      padding: calc(26px + var(--sat)) 16px calc(18px + var(--sab));
+      display:flex;flex-direction:column;_attach:;
+      justify-content:space-between;
+    }
+    .pushTop{margin-top: calc(56px + var(--sat)); text-align:center;}
+    .pushClock{font-weight:1000;font-size: calc(44px + var(--fontUp));letter-spacing:-.03em}
+    .pushDate{margin-top:6px;color:rgba(255,255,255,.70);font-size: calc(20px + var(--fontUp))}
+    .pushCards{display:flex;flex-direction:column;gap:10px;margin-top:34px}
+    .pushCard{
+      background: rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      padding:12px 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 26px rgba(0,0,0,.28);
+      cursor:pointer;
+      user-select:none;
+    }
+    .pushRow{display:flex;align-items:flex-start;gap:10px}
+    .pushAppIc{
+      width:36px;height:36px;border-radius:14px;
+      background: rgba(255,255,255,.18);
+      display:grid;place-items:center;font-weight:1000;
+      flex:0 0 36px;
+    }
+    .pushTtl{font-weight:1000;font-size: calc(15px + var(--fontUp))}
+    .pushBody{margin-top:2px;color:rgba(255,255,255,.80);font-size: calc(15px + var(--fontUp));line-height:1.35}
+    .pushHint{margin-top:14px;color:rgba(255,255,255,.70);font-size: calc(15px + var(--fontUp));text-align:center;}
+    .pushGate{font-family:"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;}
+
+    /* ====== Messenger/Kakao 버튼 설정 ====== */
+    .expWrap{
+      height:100%;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      border:none;
+      border-radius:0;
+      overflow:hidden;
+      background:#fff;
+      position:relative;
+    }
+    .chatHeader{
+      position:sticky;top:0;z-index:20;
+      padding: calc(10px + var(--sat)) 10px 8px;
+      display:flex;gap:8px;align-items:center;
+      border-bottom:1px solid var(--stroke);
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(10px);
+    }
+    .backBtn{
+      width:36px;height:36px;border-radius:12px;border:1px solid var(--stroke);
+      background:#fff;display:grid;place-items:center;cursor:pointer;
+      box-shadow: 0 8px 18px rgba(25,28,38,.08);
+      font-weight:1000;flex:0 0 36px;
+      font-size: calc(16px + var(--fontUp));
+    }
+    .profile{display:flex;align-items:center;gap:10px;min-width:0;flex:1;}
+    .avatar{
+      width:38px;height:38px;border-radius:14px;
+      background: linear-gradient(180deg, rgba(255,255,255,.90), rgba(255,255,255,.60));
+      border:1px solid rgba(0,0,0,.08);
+      display:grid;place-items:center;
+      font-weight:1000;color:rgba(31,36,48,.75);
+      flex:0 0 38px;position:relative;overflow:hidden;
+      font-size: calc(16px + var(--fontUp));
+    }
+    .avatar .statusDot{
+      position:absolute; right:5px; bottom:5px;
+      width:10px;height:10px;border-radius:999px;
+      background:#2BC48A; box-shadow: 0 0 0 2px rgba(255,255,255,.95);
+    }
+    .pbox{min-width:0}
+    .pname{margin:0;font-weight:1000;font-size: calc(14px + var(--fontUp));letter-spacing:-.02em}
+    .psub{margin:2px 0 0;color:var(--muted);font-size: calc(12px + var(--fontUp));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    .hdrIcons{display:flex;gap:6px;align-items:center;position:relative}
+    .hico{
+      width:36px;height:36px;border-radius:12px;border:1px solid var(--stroke);
+      background:#fff;display:grid;place-items:center;
+      box-shadow: 0 8px 18px rgba(25,28,38,.06);
+      cursor:pointer;user-select:none;
+      color:rgba(31,36,48,.78);font-weight:1000;
+      font-size: calc(16px + var(--fontUp));
+    }
+
+    .chatArea{
+      flex:1;
+      min-height:0;
+      overflow:auto;
+      padding:12px 10px calc(78px + var(--sab));
+      display:flex;flex-direction:column;gap:8px;
+      -webkit-overflow-scrolling: touch;
+      position:relative;
+    }
+
+    .kakaoBg{
+      background: linear-gradient(180deg, var(--kakao-bg), rgba(188,211,230,.70));
+    }
+    .kakaoBg::before{
+      content:"";
+      position:absolute; inset:0;
+      background-image:
+        radial-gradient(circle at 18px 18px, rgba(255,255,255,.20) 0 1px, transparent 2px),
+        radial-gradient(circle at 54px 52px, rgba(0,0,0,.04) 0 1px, transparent 2px);
+      background-size: 72px 72px;
+      opacity:.55;
+      pointer-events:none;
+    }
+    .kakaoBg > *{position:relative; z-index:1}
+
+    .rowMsg{display:flex;gap:7px;align-items:flex-end}
+    .rowMsg.me{justify-content:flex-end}
+    .rowMsg.other{justify-content:flex-start}
+
+    .stack{display:flex;flex-direction:column;gap:4px;max-width:72% !important;}
+    .stack.me{align-items:flex-end}
+    .stack.other{align-items:flex-start}
+
+    .bubble{
+      display:inline-block;
+      width:auto;
+      max-width: 100%;
+      padding:10px 12px;
+      border-radius: 14px;
+      border:1px solid rgba(0,0,0,.10);
+      line-height:1.48;
+      font-size: calc(13px + var(--fontUp));
+      position:relative;
+      box-shadow: 0 8px 18px rgba(25,28,38,.07);
+    }
+
+    /* URL만 예외로 끊어 */
+    .bubble .linkBtn{
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+
+    .kakao .bubble.me{
+      background: linear-gradient(180deg, var(--kakao-yellow), var(--kakao-yellow2));
+      border-color: rgba(0,0,0,.10);
+    }
+    .kakao .bubble.other{
+      background:#fff;
+      border-color: rgba(0,0,0,.08);
+    }
+    .sms .bubble.me{background: rgba(47,140,255,.14); border-color: rgba(47,140,255,.20);}
+    .sms .bubble.other{background:#fff}
+
+    .bubble.tail::after{
+      content:"";
+      position:absolute;
+      bottom:10px;
+      width:12px;height:16px;
+      background: inherit;
+      filter: drop-shadow(0 1px 0 rgba(0,0,0,.10));
+    }
+    .bubble.tail.other::after{
+      left:-9px;
+      clip-path: polygon(100% 0, 0 50%, 100% 100%);
+    }
+    .bubble.tail.me::after{
+      right:-9px;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+
+    .metaRow{display:flex;align-items:flex-end;gap:6px;font-size: calc(11px + var(--fontUp));color: rgba(0,0,0,.45);white-space:nowrap;}
+    .metaRow.me{flex-direction:row-reverse}
+
+    @keyframes readSlideIn {from { opacity:0; transform: translateX(8px) translateY(2px); }to{ opacity:1; transform: translateX(0) translateY(0); }}
+    @keyframes readFadeOut { from { opacity:1; } to { opacity:0; } }
+    .readCount{font-weight:1000;color: rgba(0,0,0,.55);line-height:1;animation: readSlideIn .16s ease both;}
+    .readCount.vanish{animation: readFadeOut .25s ease forwards;}
+    .linkBtn{all:unset;color:#0B63FF;text-decoration: underline;cursor:pointer;font-weight:900;}
+    @keyframes popIn{from{opacity:0; transform: translateY(6px) scale(.98)}to{opacity:1; transform: translateY(0) scale(1)}}
+    .pop{animation: popIn .18s ease both}
+
+    /* 메시지와 카톡 하단 입력창 만듦 */
+    .chatFooter{
+      position:absolute;left:0;right:0;bottom:0;
+      padding:10px 10px calc(10px + var(--sab));
+      border-top:1px solid rgba(0,0,0,.06);
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(10px);
+      z-index:25;
+    }
+    .chatInputRow{display:flex;gap:8px;align-items:center;}
+    .chatIcon{
+      width:34px;height:34px;border-radius:12px;
+      border:1px solid rgba(0,0,0,.08);
+      background:#fff;
+      display:grid;place-items:center;
+      font-weight:1000;color:rgba(31,36,48,.70);
+      user-select:none;
+      font-size: calc(16px + var(--fontUp));
+    }
+    .chatField{
+      flex:1;
+      height:38px;
+      border-radius:16px;
+      border:1px solid rgba(0,0,0,.10);
+      background:#fff;
+      padding:0 12px;
+      font-size: calc(13px + var(--fontUp));
+      outline:none;
+    }
+    .chatField::placeholder{color:rgba(31,36,48,.40);font-weight:800;}
+    .sendBtn{
+      height:38px;min-width:56px;
+      border-radius:16px;
+      border:1px solid rgba(0,0,0,.10);
+      background:#fff;
+      font-weight:1000;
+      cursor:not-allowed;
+      opacity:.70;
+      user-select:none;
+      font-size: calc(13px + var(--fontUp));
+    }
+    .kakaoFooter .sendBtn{
+      background: linear-gradient(180deg, var(--kakao-yellow), var(--kakao-yellow2));
+      border-color: rgba(0,0,0,.10);
+      color: rgba(0,0,0,.78);
+      opacity:1;
+    }
+
+    /* ====== 퀴즈 팝업 창====== */
+    .overlay{
+      position:absolute; inset:0;
+      background: rgba(0,0,0,.44);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+      z-index:90;
+    }
+    .overlay.show{display:flex}
+    .modal{
+      width:min(520px, 100%);
+      background:#fff;
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.35);
+      box-shadow: 0 18px 60px rgba(0,0,0,.26);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding:14px 14px 12px;
+      border-bottom:1px solid var(--stroke);
+      display:flex;justify-content:space-between;align-items:center;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(10px);
+    }
+    .modalHead .ttl{font-weight:1000;letter-spacing:-.02em;font-size: calc(14px + var(--fontUp))}
+    .modalBody{padding:14px}
+    .qPrompt{margin:0 0 10px;font-weight:1000;letter-spacing:-.02em;line-height:1.35;font-size: calc(14px + var(--fontUp))}
+    .choices{display:flex;flex-direction:column;gap:8px}
+
+    /* O/X 보여지는화면 */
+    #qVisual{ margin: 10px 0 12px; }
+
+    .choice{
+      padding:12px 12px;border-radius:16px;
+      border:1px solid var(--stroke);
+      background:#fff;cursor:pointer;
+      font-weight:950;font-size: calc(13px + var(--fontUp));text-align:left;
+      transition: transform .06s ease, background .12s ease, border-color .12s ease;
+    }
+    .choice:active{transform:scale(.99)}
+    .fb{
+      display:none;
+      padding:10px 12px 12px;
+      border-top:1px solid var(--stroke);
+      background: rgba(47,140,255,.08);
+      color: rgba(31,36,48,.92);
+      font-size: calc(14px + var(--fontUp));
+      line-height:1.55;
+    }
+    .fb.show{display:block}
+    .fb .big{font-weight:1000;margin-bottom:6px;font-size: calc(15px + var(--fontUp))}
+
+    /* 퀴즈 선택 되게끔 */
+    .choice.selected{
+      border-color: rgba(47,140,255,.55);
+      background: rgba(47,140,255,.10);
+      box-shadow: 0 10px 18px rgba(47,140,255,.12);
+    }
+
+    .quizNextBtn{
+      all: unset;
+      font: inherit;
+      font-size: calc(13px + var(--fontUp));
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(31,36,48,.14);
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .quizNextBtn.on{
+      opacity: 1;
+      pointer-events: auto;
+      background: #2F8CFF;
+      border-color: rgba(47,140,255,.35);
+      color: #fff;
+      font-weight: 1000;
+      box-shadow: 0 10px 18px rgba(47,140,255,.25);
+    }
+    .quizNextBtn:disabled{
+      opacity: .35;
+      pointer-events: none;
+      background:#fff;
+      color:rgba(31,36,48,.55);
+      font-weight:800;
+      box-shadow:none;
+    }
+
+    /* O/X 문제 나가기 버튼 */
+    .oxExitBtn{
+      all: unset;
+      font: inherit;
+      font-size: calc(13px + var(--fontUp));
+      font-weight: 950;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(31,36,48,.14);
+      background: #fff;
+      cursor: pointer;
+      user-select: none;
+      display:none;
+      color: rgba(31,36,48,.78);
+      box-shadow: 0 8px 16px rgba(25,28,38,.08);
+    }
+    .oxExitBtn:active{ transform: scale(.99); }
+
+    /* ====== 퀴즈 피드백 아래 왜 ====== */
+    .fb .why{
+      margin-top:10px;
+      font-size: calc(13px + var(--fontUp));
+      color:rgba(31,36,48,.78);
+      line-height:1.55;
+      padding-top:10px;
+      border-top:1px dashed rgba(31,36,48,.18);
+    }
+    .fb .why b{ font-weight:1000; }
+
+    /* === O / X 체험 화면 디자인 === */
+    .oxIntroStage{
+      position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: calc(var(--vh, 1vh) * 100);
+  overflow: hidden;
+  overscroll-behavior: none;
+      background: linear-gradient(180deg, var(--kakao-bg), rgba(188,211,230,.72));
+  color: rgba(31,36,48,.92);
+  padding: calc(16px + var(--sat)) 12px calc(16px + var(--sab));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+      font-family:"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+      letter-spacing:-.02em;
+    }
+    .oxIntroStage::before{
+      content:"";
+      position:absolute; inset:0;
+      background-image:
+        radial-gradient(circle at 18px 18px, rgba(255,255,255,.22) 0 1px, transparent 2px),
+        radial-gradient(circle at 54px 52px, rgba(0,0,0,.04) 0 1px, transparent 2px);
+      background-size: 72px 72px;
+      opacity:.55;
+      pointer-events:none;
+    }
+    .oxIntroCard{
+      width:min(560px, 100%);
+      background: rgba(255,255,255,.92);
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:18px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.18);
+      overflow:hidden;
+      position:relative;
+max-height: calc((var(--vh, 1vh) * 100) - (32px + var(--sat) + var(--sab)));
+    }
+    .oxIntroTop{
+      padding:16px 16px 0;
+      text-align:center;
+    }
+    .oxIntroBadge{
+      display:inline-block;
+      padding:10px 14px;
+      border-radius:16px;
+      background: rgba(47,140,255,.12);
+      border:1px solid rgba(47,140,255,.18);
+      font-weight:1000;
+      font-size: calc(16px + var(--fontUp));
+      color:#2D70C9;
+    }
+    .oxIntroSub{
+      margin-top:10px;
+      display:inline-block;
+      padding:10px 14px;
+      border-radius:16px;
+      background: rgba(31,36,48,.04);
+      color: rgba(31,36,48,.86);
+      border:1px solid rgba(0,0,0,.06);
+      font-weight:1000;
+      font-size: calc(14px + var(--fontUp));
+    }
+    .oxIntroHint{
+      margin-top:14px;
+      color: rgba(31,36,48,.76);
+      font-size: calc(13px + var(--fontUp));
+      line-height:1.55;
+      padding: 0 6px;
+    }
+    .oxIntroPreview{
+      padding:14px 16px 0;
+    }
+    .oxIntroBottom{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      padding:14px 16px 16px;
+    }
+
+    /* ox 시작하기 버튼과 뒤로가기 버튼 */
+    .oxIntroBtn{
+      border:none;
+      width:100%;
+      padding:12px 14px;
+      border-radius:18px;
+      font-weight:1000;
+      cursor:pointer;
+      user-select:none;
+      font-size: calc(14px + var(--fontUp));
+      letter-spacing:-.02em;
+      transition: transform .06s ease, filter .12s ease;
+    }
+    .oxIntroBtn:active{ transform: scale(.98); filter: brightness(.98); }
+    .oxIntroBtn.start{
+      background: linear-gradient(180deg, var(--primary), var(--primary2));
+      color:#fff;
+      border:1px solid rgba(47,140,255,.20);
+      box-shadow: 0 14px 26px rgba(47,140,255,.20);
+padding:12px 14px;
+  font-size: calc(14px + var(--fontUp));
+    }
+    .oxIntroBtn.back{
+      background: #fff;
+      color: rgba(31,36,48,.82);
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: 0 10px 18px rgba(25,28,38,.08);
+    }
+
+    /* OX 퀴즈 모드 */
+    #quizOverlay.oxMode .quizNextBtn{ display:none; }
+    #quizOverlay.oxMode .oxExitBtn{ display:inline-flex; }
+    #quizOverlay.oxMode .modalHead .ttl{ font-weight:1000; }
+    #quizOverlay.oxMode .modalBody{ padding:14px 14px 12px; }
+    #quizOverlay.oxMode .choices{ gap:10px; }
+
+    .oxMsgCard{
+      border:1px solid rgba(0,0,0,.10);
+      border-radius:16px;
+      overflow:hidden;
+      background:#fff;
+      box-shadow: 0 14px 30px rgba(25,28,38,.10);
+    }
+    .oxMsgTop{
+      padding:10px 12px;
+      background: rgba(31,36,48,.04);
+      border-bottom:1px solid rgba(0,0,0,.06);
+      font-weight:1000;
+      letter-spacing:-.02em;
+      text-align:left;
+      font-size: calc(15px + var(--fontUp));
+      color: rgba(31,36,48,.92);
+    }
+    .oxMsgBody{
+      padding:12px;
+      background: linear-gradient(180deg, rgba(188,211,230,.55), rgba(188,211,230,.38));
+      position:relative;
+    }
+    .oxMsgBubble{
+      margin: 0 auto;
+      background:#fff;
+      border:1px solid rgba(0,0,0,.08);
+      border-radius:14px;
+      padding:10px 12px;
+      width:min(420px, 100%);
+      box-shadow: 0 10px 18px rgba(25,28,38,.08);
+    }
+    .oxWeb{
+      font-weight:1000;
+      color: rgba(31,36,48,.70);
+      font-size: calc(12px + var(--fontUp));
+      margin-bottom:6px;
+    }
+    .oxText{
+      font-size: calc(13px + var(--fontUp));
+      color: rgba(31,36,48,.92);
+      line-height:1.5;
+      word-break: keep-all;
+    }
+    .oxChoiceRow{
+      display:flex;
+      gap:10px;
+      margin-top:12px;
+    }
+    .oxPickBtn{
+      flex:1;
+      border:none;
+      padding:14px 12px;
+      border-radius:18px;
+      background: linear-gradient(180deg, var(--primary), var(--primary2));
+      color:#fff;
+      font-weight:1000;
+      cursor:pointer;
+      user-select:none;
+      font-size: calc(18px + var(--fontUp));
+      box-shadow: 0 12px 22px rgba(47,140,255,.22);
+      transition: transform .06s ease, filter .12s ease;
+    }
+    .oxPickBtn:active{ transform: scale(.98); filter: brightness(.98); }
+
+    .oxPickBtn.selected{
+      outline: 3px solid rgba(255,255,255,.92);
+      box-shadow: 0 14px 28px rgba(47,140,255,.28);
+    }
+
+    .oxMark{
+      display:inline-block;
+      border-radius:8px;
+      padding:1px 4px;
+      transition: box-shadow .12s ease, outline .12s ease, background .12s ease;
+    }
+    .oxMark.hi{
+      background: rgba(255,228,77,.55);
+      outline: 2px solid rgba(255,193,7,.45);
+      box-shadow: 0 10px 18px rgba(255,228,77,.14);
+    }
+    .oxLink{
+      display:inline-block;
+      color:#0B63FF;
+      text-decoration: underline;
+      font-weight:1000;
+      word-break: break-all;
+      overflow-wrap:anywhere;
+      position:relative;
+    }
+    .oxLink.hi{
+      outline: 2px solid rgba(255,59,48,.55);
+      background: rgba(255,59,48,.10);
+      border-radius:8px;
+      padding:1px 4px;
+    }
+    .oxLink.hi::after{
+      content:"🚫";
+      position:absolute;
+      right:-14px;
+      top:-10px;
+      font-size: 18px;
+      transform: rotate(-12deg);
+    }
+    .oxUrgency.hi{
+      background: rgba(255,59,48,.10);
+      outline: 2px dashed rgba(255,59,48,.45);
+    }
+
+    .oxFbWrap{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .oxActionRow{
+      margin-top:10px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .oxActionBtn{
+      flex:1;
+      border:none;
+      padding:12px 14px;
+      border-radius:16px;
+      font-weight:1000;
+      cursor:pointer;
+      user-select:none;
+      font-size: calc(14px + var(--fontUp));
+      transition: transform .06s ease, filter .12s ease;
+    }
+    .oxActionBtn:active{ transform: scale(.98); filter: brightness(.98); }
+    .oxActionBtn.next{
+      background: linear-gradient(180deg, var(--primary), var(--primary2));
+      color:#fff;
+      box-shadow: 0 14px 22px rgba(47,140,255,.22);
+    }
+    .oxActionBtn.retry{
+      background: linear-gradient(180deg, rgba(255,244,178,.96), rgba(255,232,120,.96));
+      color: rgba(0,0,0,.82);
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: 0 14px 22px rgba(255,228,77,.18);
+    }
+
+    /* ====== 예방수칙과 공유하기 ====== */
+    .slider{display:flex;gap:10px;overflow:hidden;position:relative}
+    .slideTrack{display:flex;transition: transform .25s ease;will-change: transform}
+    .slide{width: calc(100vw - 24px);max-width: 560px;flex:0 0 auto;padding:16px}
+    .dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+    .dot{width:8px;height:8px;border-radius:999px;background: rgba(31,36,48,.18)}
+    .dot.on{background: var(--primary)}
+    .reportWrap{max-width:560px;margin:0 auto}
+
+    /* ====== 메인화면 배경 이미지 ====== */
+    .homeHeroText{
+      border-radius:16px;
+      overflow:hidden;
+      position:relative;
+      padding:10px 16px;
+      min-height: clamp(110px, 34vw, 160px);
+    }
+    .homeHeroText.hasBg::before{
+      content:"";
+      position:absolute; inset:0;
+      background-image: var(--home-hero-bg, none);
+      background-size: contain;
+      background-position: center center;
+      background-repeat: no-repeat;
+      opacity: .22;
+      pointer-events:none;
+    }
+    .homeHeroText > *{ position:relative; z-index:1; }
+
+    .guidePh{
+      height:160px;
+      border-radius:16px;
+      border:1px solid rgba(0,0,0,.06);
+      background:#fff;
+      display:flex;flex-direction:column;justify-content:center;align-items:center;
+      gap:8px;
+      text-align:center;
+      padding:0;
+      overflow:hidden;
+    }
+    .guidePh img{width:100%;height:100%;object-fit:contain;border-radius:14px;background:#fff;}
+    .guidePh .big{font-weight:1000;letter-spacing:-.02em;font-size: calc(14px + var(--fontUp))}
+    .guidePh .small{font-size: calc(12.5px + var(--fontUp));color:rgba(31,36,48,.70);line-height:1.45}
+
+    /* ====== 전화형(전체화면으로) ====== */
+    .callIncoming{
+      height: calc(var(--vh, 1vh) * 100);
+      display:flex;flex-direction:column;justify-content:space-between;
+      padding: calc(18px + var(--sat)) 16px calc(22px + var(--sab));
+      background:
+        radial-gradient(900px 700px at 50% -20%, rgba(47,140,255,.38), transparent 60%),
+        linear-gradient(180deg, rgba(20,24,30,1), rgba(20,24,30,.86));
+      color:#fff;overflow:hidden;position:relative;
+    }
+    .callTopInfo{margin-top:46px;text-align:center;}
+    .callTopInfo .name{margin:0;font-weight:1500 !important;font-size: calc(22px + var(--fontUp));letter-spacing:-.02em}
+    .callTopInfo .num{margin:10px 0 0;color:rgba(255,255,255,.78);font-size: calc(13px + var(--fontUp))}
+    .callHint{text-align:center;color:rgba(255,255,255,.70);font-size: calc(12px + var(--fontUp));margin-top:10px;}
+    .callActions{display:grid;grid-template-columns: 1fr 1fr;gap:12px;}
+    .callBtn{border:none;padding:14px 12px;border-radius: 18px;font-weight:1000;cursor:pointer;color:#fff;font-size: calc(14px + var(--fontUp));}
+    .callAccept{background: linear-gradient(180deg, rgba(43,196,138,1), rgba(20,160,107,1))}
+    .callReject{background: linear-gradient(180deg, rgba(255,107,107,1), rgba(220,73,73,1))}
+
+    .callInPre{
+      height: calc(var(--vh, 1vh) * 100);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      background: linear-gradient(180deg, rgba(16,18,22,1), rgba(16,18,22,.92));
+      color:#fff;
+      position:relative;
+      text-align:center;
+      padding: 0 16px;
+    }
+    .callInPre .who{font-weight:1000;font-size: calc(18px + var(--fontUp));letter-spacing:-.02em}
+    .callInPre .timer{margin-top:10px;color:rgba(255,255,255,.76);font-size: calc(13px + var(--fontUp))}
+    .wave{margin-top:22px;display:flex;gap:6px;align-items:flex-end;height:44px;opacity:.85;}
+    .bar{width:6px;border-radius:999px;background: rgba(255,255,255,.70);animation: w 0.55s ease-in-out infinite alternate;}
+    .bar:nth-child(2){animation-duration:.45s}
+    .bar:nth-child(3){animation-duration:.62s}
+    .bar:nth-child(4){animation-duration:.39s}
+    .bar:nth-child(5){animation-duration:.58s}
+    @keyframes w { from{height:10px} to{height:44px} }
+
+    /* 전화 화면 폰트 */
+    .callIncoming, .callInPre{
+      font-family: "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif !important;
+      letter-spacing: -0.02em;
+    }
+    /* 발신자 이름 글씨체 */
+    .callTopInfo .name{ font-size: calc(24px + var(--fontUp)) !important; font-weight:1000; }
+    /* 번호 표시 글씨체 */
+    .callTopInfo .num{ font-size: calc(30px + var(--fontUp)) !important; color:rgba(255,255,255,.82) !important; }
+    /* “전화가 울립니다…” */
+    .callHint{ font-size: calc(13px + var(--fontUp)) !important; }
+
+    /* ====== 결과 ====== */
+    .resultWrap{max-width:560px;margin:0 auto}
+    .ringWrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px 0 2px;}
+    .ringSvgWrap{width:160px;height:160px;display:grid;place-items:center;position:relative;}
+    .ringCenter{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;}
+    .ringCenter .n{font-size: calc(34px + var(--fontUp));font-weight:1000;letter-spacing:-.03em}
+    .badgeType{
+      display:inline-block;
+      padding:8px 10px;border-radius:999px;
+      border:1px solid rgba(151,71,255,.18);
+      font-weight:1000;font-size: calc(12px + var(--fontUp));
+      text-align:center;width: fit-content;margin: 0 auto;
+    }
+
+    .bars{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    .barRow{display:grid;grid-template-columns: 112px 1fr 42px;gap:10px;align-items:center;}
+    .barRow .k{font-weight:1000;font-size: calc(12.5px + var(--fontUp));color:rgba(31,36,48,.80)}
+    .barTrack{height:12px;border-radius:999px;background: rgba(31,36,48,.10);overflow:hidden;border:1px solid rgba(0,0,0,.06);}
+    .barFill{height:100%;width: calc(var(--v)*1%);background: var(--bar-color, var(--primary));border-radius:999px;}
+    .barRow .v{font-weight:1000;font-size: calc(12px + var(--fontUp));color:rgba(31,36,48,.70);text-align:right}
+
+    .plainList{margin-top:12px;color:rgba(31,36,48,.80);font-size: calc(13px + var(--fontUp));line-height:1.6;}
+    .plainList .ttl{font-weight:1000;color:rgba(31,36,48,.92);margin-bottom:6px}
+    .pill{
+      display:inline-block;
+      padding:6px 10px;border-radius:12px;
+      border:1px solid rgba(0,0,0,.08);
+      background: rgba(31,36,48,.04);
+      font-weight:900;
+      font-size: calc(12px + var(--fontUp));
+      margin:4px 6px 0 0;
+    }
+
+    /* ====== 메뉴 ====== */
+    .menuList{display:flex;flex-direction:column;gap:10px;}
+
+    /* ====== 대화 중 공문 표시 될까 ====== */
+    .imgCard{display:flex;flex-direction:column;gap:8px;}
+    .imgCard .ph{
+      width:260px;
+      max-width:100%;
+      height:160px;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,.10);
+      background: linear-gradient(180deg, rgba(31,36,48,.04), rgba(31,36,48,.02));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      color:rgba(31,36,48,.55);
+      text-align:center;
+      padding:12px;
+      font-size: calc(13px + var(--fontUp));
+    }
+    .imgCard img{
+      width:260px;
+      max-width:100%;
+      height:auto;
+      border-radius:14px;
+      border:1px solid rgba(0,0,0,.08);
+      display:block;
+    }
+    .imgCard .cap{
+      font-size: calc(12.5px + var(--fontUp));
+      color:rgba(31,36,48,.70);
+      line-height:1.45;
+    }
+
+    /* ====== 만든이(크레딧) ====== */
+    .creditsStage{
+      height:70vh;
+      background:#fff;
+      color:rgba(31,36,48,.82);
+      border-radius:16px;
+      overflow:hidden;
+      position:relative;
+      border:none;
+    }
+    .creditsRoll{
+      position:absolute;
+      left:0; right:0;
+      top:100%;
+      bottom:auto;
+      bottom:-120%;
+      padding:24px 18px 60px;
+      text-align:center;
+      line-height:1.8;
+      font-weight:900;
+      letter-spacing:-.02em;
+      animation: creditsRoll 21s linear forwards;
+      font-size: calc(14px + var(--fontUp));
+    }
+    .creditsRoll .small{
+      font-weight:800;
+      color:rgba(31,36,48,.55);
+      font-size: calc(13px + var(--fontUp));
+    }
+    @keyframes creditsRoll{
+      from{ transform: translateY(0); }
+      to{ transform: translateY(calc(-100% - 70vh)); }
+    }
+
+    .pushCard{display:flex;align-items:center;justify-content:center;text-align:center;}
+    .pushBodyOnly{
+      font-weight:1000;
+      font-size: calc(15px + var(--fontUp));
+      color: rgba(255,255,255,.85);
+      line-height:1.35;
+      padding: 6px 10px;
+    }
+
+    #quizOverlay.show{ pointer-events:none; }
+    #quizOverlay.show .modal{ pointer-events:auto; }
+
+    /* ====== 퀴즈 시트 접기/펼치기 ====== */
+    .overlay.sheet{ --sheet-peek: 58px; }
+    .overlay.sheet .modal{transition: transform .22s ease;will-change: transform;}
+    .overlay.sheet.collapsed{ background: transparent; }
+    .overlay.sheet.collapsed .modal{transform: translateY(calc(100% - var(--sheet-peek)));}
+
+    /* 가운데 화살표와 진행표시(1/3 등) */
+    .modalHead{ position:relative; }
+    .sheetCenter{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform: translate(-50%, -50%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+    .sheetToggle{
+      all: unset;
+      width:34px;height:34px;
+      border-radius:999px;
+      border:1px solid rgba(31,36,48,.14);
+      background:#fff;
+      display:grid;
+      place-items:center;
+      box-shadow: 0 8px 18px rgba(25,28,38,.10);
+      cursor:pointer;
+      user-select:none;
+    }
+    .sheetToggle .chev{
+      width:8px;height:8px;
+      border-right:2px solid rgba(31,36,48,.55);
+      border-bottom:2px solid rgba(31,36,48,.55);
+      transform: rotate(45deg);
+      margin-top:-2px;
+    }
+    .overlay.sheet.collapsed .sheetToggle .chev{
+      transform: rotate(-135deg);
+      margin-top:2px;
+    }
+
+    .quizProgress{
+      font-weight:1000;
+      font-size: calc(12.5px + var(--fontUp));
+      color: rgba(31,36,48,.70);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(31,36,48,.12);
+      background: rgba(255,255,255,.95);
+      box-shadow: 0 8px 18px rgba(25,28,38,.08);
+      line-height:1;
+      white-space:nowrap;
+    }
+    .quizProgress.hidden{ display:none; }
+
+    /* ====== 결과 화면 박스용 ====== */
+    .boxedSection{
+      border:1px solid rgba(0,0,0,.10);
+      border-radius:16px;
+      background: rgba(31,36,48,.02);
+      padding:12px 12px;
+      margin-top:12px;
+    }
+    .boxedSection.compact{ padding:8px 10px; }
+
+    /* === 대시보드 === */
+    .homeDashGrid{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    .homeTile{
+      overflow:hidden;
+      padding:0;
+    }
+    .homeTileHead{
+      padding:10px 12px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .homeTileHead .ttl{
+      font-weight:1000;
+      letter-spacing:-.02em;
+      font-size:calc(14px + var(--fontUp));
+      color:rgba(31,36,48,.92);
+    }
+    .homeTileBody{
+      padding:12px 12px 12px;
+    }
+    .homeMiniMuted{
+      margin-top:6px;
+      color:rgba(31,36,48,.60);
+      font-size:calc(12px + var(--fontUp));
+      line-height:1.35;
+    }
+    .homeBigScore{
+      font-weight:1000;
+      letter-spacing:-.02em;
+      font-size:calc(32px + var(--fontUp));
+      line-height:1;
+    }
+    .homeBadge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(0,0,0,.08);
+      font-weight:950;
+      font-size:calc(12px + var(--fontUp));
+      white-space:nowrap;
+    }
+    .homeBadge.sky{ background:rgba(79,163,255,.16); color:#2D70C9; }
+    .homeBadge.green{ background:rgba(43,196,138,.16); color:#1D9A6C; border-color: rgba(43,196,138,.22); }
+    .homeBadge.orange{ background:rgba(255,183,77,.22); color:#B86B1D; border-color: rgba(255,183,77,.26); }
+    .homeBadge.red{ background:rgba(255,107,107,.16); color:#D45050; border-color: rgba(255,107,107,.22); }
+
+    /* 세부 구간 바 */
+    .homeSegWrap{
+      margin-top:10px;
+      position:relative;
+    }
+    .homeSegBar{
+      display:flex;
+      gap:6px;
+      align-items:center;
+      position:relative;
+      padding:2px 2px;
+      border-radius:999px;
+      background: rgba(31,36,48,.04);
+      border: 1px solid rgba(0,0,0,.06);
+      overflow:hidden;
+    }
+    .homeSeg{
+      flex:1;
+      height:12px;
+      border-radius:999px;
+      background: linear-gradient(180deg, rgba(31,36,48,.10), rgba(31,36,48,.06));
+      border:1px solid rgba(0,0,0,.06);
+      position:relative;
+      overflow:hidden;
+    }
+    .homeSeg.on{
+      background: linear-gradient(180deg, rgba(47,140,255,.28), rgba(47,140,255,.12));
+      border-color: rgba(47,140,255,.24);
+      box-shadow: inset 0 0 0 1px rgba(47,140,255,.10);
+    }
+    .homeSegLabels{
+      margin-top:8px;
+      display:flex;
+      gap:6px;
+      justify-content:flex-start;
+      font-size:calc(10.5px + var(--fontUp));
+      color:rgba(31,36,48,.55);
+      line-height:1.2;
+    }
+    .homeSegLabels > div{
+      flex:1;
+      text-align:center;
+    }
+
+    .homeSegMarker{
+      position:absolute;
+      top:50%;
+      transform: translate(-50%, -50%);
+      width:12px;height:12px;border-radius:999px;
+      background:#2F8CFF;
+      box-shadow: 0 10px 18px rgba(47,140,255,.35), 0 0 0 3px rgba(255,255,255,.92);
+      pointer-events:none;
+      opacity:0;
+    }
+    .homeSegMarker.on{ opacity:1; }
+
+    /* 점수 안내표 */
+    .scoreTable{
+      font-size: calc(13px + var(--fontUp));
+    }
+  </style>
+
+<style id="polcare-request-patch-style">
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    -webkit-text-size-adjust: 100%;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    touch-action: manipulation;
+  }
+
+  .polcare-brand-press { transform: scale(0.98); opacity: 0.85; }
+  #brandHome{ cursor:pointer; -webkit-tap-highlight-color: transparent; }
+
+  body { -webkit-user-select: none; user-select: none; }
+  button, input, textarea, select { -webkit-user-select: auto; user-select: auto; }
+
+  .stack { align-items: flex-start; }
+  .stack.me { align-items: flex-end; }
+  .stack.other { align-items: flex-start; }
+
+  .bubble{
+    display: inline-block;
+    width: fit-content;
+    max-width: 100%;
+    align-self: flex-start;
+    border-radius: 14px;
+  }
+
+  .rowMsg.me .bubble{ align-self: flex-end; }
+
+  .kakao .bubble.me{ border-top-right-radius: 14px; }
+  .kakao .bubble.other{ border-top-left-radius: 14px; }
+
+  .bubble .linkBtn{
+    word-break: break-all !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  .introBox{
+    font-family: "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif !important;
+    letter-spacing: 0.0em;
+    background: #fff !important;
+    font-size: calc(15px + var(--fontUp)) !important;
+    line-height: 1.7 !important;
+  }
+
+  .introBox *{
+    font-family: "Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif !important;
+    letter-spacing: 0.0em;
+    font-size: inherit !important;
+  }
+
+  .homeSegMarker{ display:none !important; }
+</style>
+
+</head>
+
+<body>
+  <div class="phone" aria-label="피싱 범죄예방 모의체험">
+    <div id="banner" class="banner" role="button" aria-label="알림/토스트">
+      <div>
+        <div class="t1" id="bannerTitle">알림</div>
+        <div class="t2" id="bannerBody">내용</div>
+      </div>
+    </div>
+
+    <div class="app" id="app">
+      <header>
+        <div class="brand">
+          <div class="logo" id="brandHome" role="button" aria-label="홈으로 이동">
+            <span class="brandStrong">폴케어</span><span class="brandLight">경찰과 함께하는 피싱 범죄 모의체험</span>
+          </div>
+          <div class="subtitle" id="brandSub"></div>
+        </div>
+        <div class="iconbtn" id="menuBtn" title="메뉴">
+          <div class="burger"><span></span></div>
+        </div>
+      </header>
+
+      <main id="main"></main>
+
+      <div class="overlay sheet" id="quizOverlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="문제">
+          <div class="modalHead">
+            <div class="ttl" id="quizHeadTitle">문제</div>
+
+            <div class="sheetCenter">
+              <button type="button" class="sheetToggle" id="quizSheetToggle"
+                aria-label="문제창 접기/펼치기" aria-expanded="true">
+                <span class="chev"></span>
+              </button>
+              <div class="quizProgress hidden" id="quizProgress" role="status" aria-live="polite"></div>
+            </div>
+
+            <!-- O/X 문제 나가기 버튼 -->
+            <button type="button" class="oxExitBtn" id="oxExitBtn">문제 나가기</button>
+
+            <button type="button" class="quizNextBtn" id="quizNextBtn" disabled>다음</button>
+          </div>
+          <div class="modalBody">
+            <p class="qPrompt" id="qPrompt"></p>
+            <!-- O/X 체험용 보여지는 화면 -->
+            <div id="qVisual"></div>
+            <div class="choices" id="qChoices"></div>
+          </div>
+          <div class="fb" id="qFeedback">
+            <div class="big" id="fbTitle">피드백</div>
+            <div id="fbBody"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="menuOverlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="메뉴">
+          <div class="modalHead">
+            <div class="ttl">메뉴</div>
+            <button class="iconbtn" id="menuClose" title="닫기" aria-label="닫기">✕</button>
+          </div>
+          <div class="modalBody">
+            <div class="menuList">
+              <button class="btn ghost block" id="goHomeMenu">홈</button>
+              <button class="btn primary block" id="goExpMenu">체험하기</button>
+              <button class="btn ghost block" id="shareMenu">공유하기</button>
+              <button class="btn ghost block" id="promoVideoMenu">홍보영상</button>
+              <button class="btn ghost block" id="creditsmenu">만든이</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="overlay" id="creditsOverlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-label="만든이">
+          <div class="modalHead">
+            <div class="ttl">만든이</div>
+            <button class="iconbtn" id="creditsClose" title="닫기" aria-label="닫기">✕</button>
+          </div>
+          <div class="modalBody">
+            <div class="creditsStage">
+              <div class="creditsRoll" id="creditsRoll"></div>
+            </div>
+            <div style="margin-top:10px;color:rgba(31,36,48,.70);font-size:calc(12.5px + var(--fontUp));line-height:1.5;text-align:center;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+if(!String.prototype.replaceAll){
+  String.prototype.replaceAll = function(search, replacement){
+    return this.split(search).join(replacement);
+  };
+}
+
+/* 태그/내용 복사 방지와 길게누르기 방지(허접죄송ㅎㅎㅎ) */
+(function(){
+  const isEditable = (el)=>{
+    if(!el) return false;
+    try{
+      return !!el.closest('input,textarea,select,[contenteditable="true"]');
+    }catch(e){ return false; }
+  };
+  const prevent = (e)=>{
+    if(isEditable(e.target)) return;
+    e.preventDefault();
+  };
+  document.addEventListener("contextmenu", prevent);
+  document.addEventListener("copy", prevent);
+  document.addEventListener("cut", prevent);
+  document.addEventListener("selectstart", prevent);
+  document.addEventListener("dragstart", prevent);
+})();
+
+window.CASES = window.CASES || [];
+window.SCENARIOS = window.SCENARIOS || {};
+window.DATA_CATEGORIES = window.DATA_CATEGORIES || {};
+
+function V(verify=0, link=0, otp=0, urgency=0, money=0, context=0){
+  return { verify, link, otp, urgency, money, context };
+}
+
+/* === 링크칸/표시 === */
+const CALLER_NAME_OVERRIDE = "";
+const CALLER_NUMBER_OVERRIDE = "";
+
+/* 배경이미지 주소 */
+const HOME_HERO_BG_URL = "https://koreapolkim.github.io/pict/police.png";
+
+/* 안내메시지 */
+const HOME_GUIDE_SLIDES = [
+  { img: "https://koreapolkim.github.io/an/an.jpg", href: "https://koreapolkim.github.io/an/an.jpg" },
+  { img: "https://koreapolkim.github.io/inf/knpa.jpg",  href: "https://www.counterscam112.go.kr/" },
+];
+
+/* 소리 링크 */
+const SOUND_NOTIFY_URL = "https://koreapolkim.github.io/p-m/in.mp3";
+const SOUND_RINGTONE_URL = "https://koreapolkim.github.io/p-m/mu.mp3";
+const SOUND_CALL_VOICE_URL = "";
+
+/* === 안전지수와 마지막 결과 보기 === */
+const LS_LAST_SCORE = "polcare_last_score";
+const LS_LAST_AT = "polcare_last_at";
+
+/* 마지막으로 확인한 결과 화면 가기 */
+const LS_LAST_EXP = "polcare_last_exp";
+const LS_LAST_SESSION = "polcare_last_session";
+
+/* 공유 시 다른기기 구분 */
+const LS_DEVICE_ID = "polcare_device_id";
+const LS_SHARED_VIEW = "polcare_shared_view";
+
+/* O/X 체험 저장 */
+const LS_OX_LAST = "polcare_ox_last";
+
+/* 디바이스 ID 생성 및 조회 */
+function getOrCreateDeviceId(){
+  try{
+    let id = localStorage.getItem(LS_DEVICE_ID);
+    if(id && String(id).trim()) return id;
+    id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (String(Date.now()) + "-" + Math.random().toString(16).slice(2));
+    localStorage.setItem(LS_DEVICE_ID, id);
+    return id;
+  }catch(e){
+    return "na";
+  }
+}
+
+/* 공유 링크로 들어온 기기는 점수 초기화 */
+function handleSharedLinkReset(){
+  try{
+    const sp = new URLSearchParams(location.search);
+    const shared = sp.get("shared");
+    const did = sp.get("did");
+
+    if(shared === "1"){
+      const my = getOrCreateDeviceId();
+
+      // 공유 링크로 들어온 기기는 0점
+      const isOtherDevice = (!did || !my || my === "na" || (did !== my));
+      if(isOtherDevice){
+        try{
+          localStorage.removeItem(LS_LAST_SCORE);
+          localStorage.removeItem(LS_LAST_AT);
+          localStorage.removeItem(LS_LAST_EXP);
+          localStorage.removeItem(LS_LAST_SESSION);
+          localStorage.setItem(LS_SHARED_VIEW, "1");
+        }catch(e){}
+      }
+
+      // 피라미터 제거
+      try{
+        sp.delete("shared"); sp.delete("did");
+        const newUrl = location.pathname + (sp.toString() ? ("?" + sp.toString()) : "") + location.hash;
+        history.replaceState(null, "", newUrl);
+      }catch(e){}
+    }
+  }catch(e){}
+}
+
+handleSharedLinkReset();
+
+/*** * 사파리 보정 ***/
+function setVh(){
+  const vh = window.innerHeight * 0.01;
+  document.documentElement.style.setProperty('--vh', vh + 'px');
+}
+setVh();
+window.addEventListener('resize', setVh);
+window.addEventListener('orientationchange', setVh);
+
+/*** 연결 ***/
+const getCASES = ()=> Array.isArray(window.CASES) ? window.CASES : [];
+const getSCENARIOS = ()=> (window.SCENARIOS && typeof window.SCENARIOS === "object") ? window.SCENARIOS : {};
+const getCATS = ()=> (window.DATA_CATEGORIES && typeof window.DATA_CATEGORIES === "object") ? window.DATA_CATEGORIES : {};
+
+/*** 쉬운 말로 ***/
+function easyText(str){
+  const s = String(str ?? "");
+  if(!s.trim()) return s;
+
+  const phrase = [
+    [/급함·비밀·재촉은\s*멈춤\s*신호예요\.?/g, "지금 당장 하라고 재촉하거나 ‘비밀’이라 하면 사기(피싱)일 가능성이 커요!"],
+    [/급함\/링크\/인증\/송금 요구는\s*‘멈춤’\s*신호예요\.?/g, "재촉 + 주소(링크/URL) + 인증번호(OTP) + 돈 이야기가 나오면, 사기(피싱)일 가능성이 커요!"],
+    [/멈춤\s*→\s*공식\s*경로\s*확인/g, "멈추기 → 공식 채널로 다시 확인하기(검증)"],
+    [/기존 번호·공식 채널로 재확인/g, "저장된 번호/공식 번호로 다시 전화해서 확인(콜백)"],
+    [/링크 대신 공식 앱\/웹 직접 접속/g, "문자에 있는 주소(링크/URL)는 누르지 말고, 공식 앱/홈페이지를 직접 열기"],
+    [/OTP·신분증·비밀번호는 공유 금지/g, "인증번호(OTP)·신분증·비밀번호는 절대 알려주지 않기"],
+  ];
+
+  let out = s;
+  for(const [re, rep] of phrase) out = out.replace(re, rep);
+
+  const word = [
+    [/보이스피싱/g, "전화 사기(보이스피싱)"],
+    [/스미싱/g, "문자 사기(스미싱)"],
+    [/피싱/g, "사기(피싱)"],
+    [/\bOTP\b/g, "인증번호(OTP)"],
+    [/URL/g, "주소(URL)"],
+    [/도메인/g, "주소(도메인)"],
+    [/링크/g, "주소(링크)"],
+    [/콜백/g, "다시 전화 확인(콜백)"],
+    [/검증/g, "다시 확인(검증)"],
+  ];
+  for(const [re, rep] of word) out = out.replace(re, rep);
+
+  return out;
+}
+
+/*** 체험 실행 중단 ***/
+function makeRun(){
+  return {
+    aborted:false,
+    timeouts:new Set(),
+    intervals:new Set(),
+    audios:new Set(),
+    audioCtxs:new Set(),
+    abort(){
+      if(this.aborted) return;
+      this.aborted = true;
+      for(const t of this.timeouts) clearTimeout(t);
+      for(const i of this.intervals) clearInterval(i);
+      this.timeouts.clear(); this.intervals.clear();
+      for(const a of this.audios){ try{a.pause(); a.currentTime=0;}catch(e){} }
+      this.audios.clear();
+      for(const c of this.audioCtxs){ try{c.close()}catch(e){} }
+      this.audioCtxs.clear();
+      try{ document.getElementById("quizOverlay").classList.remove("show"); }catch(e){}
+      try{ document.getElementById("quizOverlay").classList.remove("oxMode"); }catch(e){}
+    },
+    setTimeout(fn, ms){
+      const id = setTimeout(()=>{ this.timeouts.delete(id); if(!this.aborted) fn(); }, ms);
+      this.timeouts.add(id); return id;
+    },
+    setInterval(fn, ms){
+      const id = setInterval(()=>{ if(this.aborted) return; fn(); }, ms);
+      this.intervals.add(id); return id;
+    }
+  };
+}
+
+const state = {
+  route:{ name:"home", params:{} },
+  history:[],
+  analytics:{ sessions:[], totals:null },
+  profile:{ gender:null, age:null, name:"", workplace:"" },
+  pendingExp:null,
+  run:null,
+
+  /* O/X 체험 상태 */
+  ox:{
+    session:null
+  }
+};
+
+const DIMENSIONS = [
+  { key:"verify", label:"검증/콜백", tip:"저장된 번호·공식 번호로 다시 전화해 확인(콜백)" },
+  { key:"link",   label:"링크/도메인", tip:"문자 속 주소(링크/URL)는 누르지 말고, 공식 앱/홈페이지를 직접 열기" },
+  { key:"otp",    label:"인증/개인정보", tip:"인증번호(OTP)·신분증·비밀번호는 절대 알려주지 않기" },
+  { key:"urgency",label:"긴급/압박", tip:"재촉하거나 ‘비밀’이라 하면 사기(피싱) 의심" },
+  { key:"money",  label:"금전/지시", tip:"돈 보내기/결제/대리구매 요구는 먼저 사실 확인" },
+  { key:"context",label:"맥락 점검", tip:"평소 말투/요청 방식이 다르면 한 번 더 의심" },
+];
+
+function resetTotals(){
+  state.analytics.totals = Object.fromEntries(DIMENSIONS.map(d=>[d.key, {sum:0, max:0}]));
+}
+resetTotals();
+
+const appEl = document.getElementById("app");
+const main = document.getElementById("main");
+
+/*** 전체화면 모드 ***/
+function applyLayoutMode(routeName){
+  const full = (routeName === "push_gate" || routeName === "exp_messenger" || routeName === "exp_call");
+  appEl.classList.toggle("fullscreen", full);
+}
+
+/*** 라우팅 ***/
+function isExperienceRoute(name){
+  return (name === "exp_messenger" || name === "exp_call" || name === "push_gate" || name === "ox_intro");
+}
+function go(name, params = {}, replace = false){
+  const leavingExp = isExperienceRoute(state.route.name) && !isExperienceRoute(name);
+  if(leavingExp && state.run){ state.run.abort(); state.run = null; }
+
+  if(!replace) state.history.push({...state.route});
+  state.route = { name, params };
+  applyLayoutMode(name);
+  render();
+  main.scrollTop = 0;
+}
+function backToCaseList(){
+  if(state.run){ state.run.abort(); state.run=null; }
+  go("case_list",{},true);
+}
+function back(){
+  const prev = state.history.pop();
+  if(prev){
+    if(isExperienceRoute(state.route.name) && state.run){ state.run.abort(); state.run=null; }
+    state.route = prev;
+    applyLayoutMode(prev.name);
+    render();
+    main.scrollTop = 0;
+  }else{
+    go("case_list", {}, true);
+  }
+}
+
+/*** 배너 ***/
+const banner = document.getElementById("banner");
+const bannerTitle = document.getElementById("bannerTitle");
+const bannerBody = document.getElementById("bannerBody");
+let bannerTimer = null;
+let stickyNotifyTimer = null;
+
+function clearStickyNotifyTimer(){
+  if(stickyNotifyTimer){ clearTimeout(stickyNotifyTimer); stickyNotifyTimer = null; }
+}
+
+/* 링크 사운드 재생 */
+function playUrlAudio(url, {loop=false, volume=1} = {}, run){
+  try{
+    if(!url || !String(url).trim()) return null;
+    const a = new Audio(url);
+    a.loop = !!loop;
+    a.volume = Math.max(0, Math.min(1, volume));
+    run?.audios?.add(a);
+    a.play().catch(()=>{});
+    return a;
+  }catch(e){ return null; }
+}
+
+/* 알림 소리 */
+function loudNotify(run){
+  if(SOUND_NOTIFY_URL && String(SOUND_NOTIFY_URL).trim()){
+    playUrlAudio(SOUND_NOTIFY_URL, {loop:false, volume:1}, run);
+    return;
+  }
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    run?.audioCtxs?.add(ctx);
+
+    const now = ctx.currentTime;
+    const o1 = ctx.createOscillator();
+    const o2 = ctx.createOscillator();
+    const g = ctx.createGain();
+
+    o1.type = "triangle";
+    o2.type = "sine";
+    o1.frequency.setValueAtTime(880, now);
+    o2.frequency.setValueAtTime(1320, now);
+
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.18, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+
+    g.gain.setValueAtTime(0.0001, now + 0.18);
+    g.gain.exponentialRampToValueAtTime(0.16, now + 0.195);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+    o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+    o1.start(now); o2.start(now);
+    o1.stop(now + 0.40); o2.stop(now + 0.40);
+
+    setTimeout(()=>{ try{ctx.close()}catch(e){} }, 500);
+  }catch(e){}
+}
+
+function showBanner(title, body, sticky=false){
+  bannerTitle.textContent = title || "알림";
+  bannerBody.textContent = body || "";
+  banner.classList.add("show");
+  clearTimeout(bannerTimer);
+  if(!sticky){
+    bannerTimer = setTimeout(()=> banner.classList.remove("show"), 1800);
+  }
+}
+function hideBanner(){
+  clearTimeout(bannerTimer);
+  banner.classList.remove("show");
+}
+
+/*** 유틸 ***/
+function escapeHtml(str){
+  return (str ?? "")
+    .replaceAll("&","&amp;")
+    .replaceAll("<","&lt;")
+    .replaceAll(">","&gt;")
+    .replaceAll('"',"&quot;");
+}
+function catChip(catKey){
+  const c = getCATS()[catKey];
+  const cls = c?.chip || "blue";
+  const label = c?.label || catKey;
+  return `<span class="chip ${cls}">${escapeHtml(label)}</span>`;
+}
+function nowTime(){
+  return new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+}
+function nowClock(){
+  return new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit", hour12:false});
+}
+function nowDateLabel(){
+  return new Date().toLocaleDateString("ko-KR",{month:"long", day:"numeric", weekday:"long"});
+}
+function isLikelyUrl(text){ return /https?:\/\/|example\.|www\./i.test(text || ""); }
+function makeClickableText(text){
+  const t = String(text||"");
+  if(!isLikelyUrl(t)) return escapeHtml(t);
+  const m = t.match(/(https?:\/\/[^\s]+|example\.[^\s]+)/i);
+  if(!m) return escapeHtml(t);
+  const url = m[1];
+  const before = escapeHtml(t.slice(0, m.index));
+  const after = escapeHtml(t.slice(m.index + url.length));
+  return `${before}<button class="linkBtn" data-url="${escapeHtml(url)}">${escapeHtml(url)}</button>${after}`;
+}
+function toNaturalReply(choiceText){
+  const t = String(choiceText||"").trim();
+  if(!t) return "일단 공식 채널로 다시 확인해볼게요.";
+  if(/콜백|기존|대표번호|내부 채널|끊고/.test(t)) return "잠깐만요. 끊고 공식 번호로 다시 전화해서 확인할게요.";
+  if(/무시|삭제|차단/.test(t)) return "이건 바로 차단하고, 필요하면 공식 경로로 확인할게요.";
+  if(/링크|클릭|URL/.test(t)) return "링크는 누르지 않고 공식 앱이나 홈페이지에서 직접 확인해볼게요.";
+  if(/신고/.test(t)) return "캡처해두고 바로 신고부터 할게요.";
+  if(/송금|결제|입금|돈|구매/.test(t)) return "금전 요구는 진행 안 하고, 먼저 사실 확인부터 할게요.";
+  if(/인증|OTP|비밀번호|신분증/.test(t)) return "인증번호나 개인정보는 절대 공유하지 않을게요.";
+  return t.endsWith("요") ? t : (t + " 할게요.");
+}
+
+/* === O / X 체험용 문제 데이터 === */
+const OX_QUESTIONS = [
+  /* O: 택배 반송 + 단축링크 + 재촉 + 010 */
+  {
+    id:"ox_delivery_return",
+    typeLabel:"택배 반송(단축링크/재촉)",
+    answer:"O",
+    marks:["sender","link","urgency","context"],
+    suspectPoints:"• 휴대폰번호(010) 발신 + [Web발신] + 단축링크 + ‘오늘/마감’ 재촉 + 안내 문구 어색함",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark" data-ox="sender">010-1234-5678</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">[Web발신]</div>
+            <div class="oxText">
+              택배 반송 접수번호 15***82<br>
+              <span class="oxMark oxUrgency" data-ox="urgency">금일 18시까지</span> 주소 확인 미완료 시 반송 처리됩니다.<br>
+              주소확인: <span class="oxLink" data-ox="link">https://reurl.kr/464D5BC9KT</span><br>
+              (※ 미확인시 자동 반송 처리)
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"택배를 미끼로 ‘오늘/마감’ 압박 + 단축링크 클릭 유도는 스미싱 대표 패턴이에요. 택배는 문자 링크가 아니라 택배사 공식 앱/홈페이지에서 직접 조회가 안전해요.",
+    explainWrong:"택배 문자는 자주 쓰는 미끼예요. ‘주소 확인’ 같은 이유로 링크 클릭을 강요하면 일단 멈추고, 택배사 앱/웹(직접 접속)으로 확인해야 해요."
+  },
+
+  /* X: 정상 택배 알림(링크 없음, 공식 안내) */
+  {
+    id:"ox_delivery_legit",
+    typeLabel:"정상 택배 알림(링크 없음)",
+    answer:"X",
+    marks:[],
+    safePoints:"• 단축링크 없음 • 개인정보/OTP/결제 요구 없음 • ‘공식 앱/홈페이지에서 직접 조회’ 안내",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark">CJ대한통운</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">알림</div>
+            <div class="oxText">
+              배송 완료 안내: 운송장 1234-5678-9012<br>
+              자세한 배송정보는 <b>공식 앱/홈페이지</b>에서 확인해주세요.<br>
+              (문자 링크/앱 설치/인증번호 요구 없음)
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"정상 알림은 보통 ‘단축링크 클릭’이나 ‘OTP/개인정보 입력’을 요구하지 않아요. 공식 앱/홈페이지 직접 확인 안내는 상대적으로 안전한 신호예요.",
+    explainWrong:"정상 알림처럼 보여도, 링크/설치/OTP 요구가 붙으면 위험해질 수 있어요. ‘링크 없이 공식 경로로 확인’이 핵심이에요."
+  },
+
+  /* O: 기관 사칭 + 도메인 불일치 + 재촉 */
+  {
+    id:"ox_agency_impersonation",
+    typeLabel:"기관 사칭(도메인 불일치)",
+    answer:"O",
+    marks:["sender","link","urgency","context"],
+    suspectPoints:"• 010 발신 • ‘가산금/압류’ 협박 • 기관명과 무관한 단축링크(도메인 불일치) • 오탈자/문장 어색함",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark" data-ox="sender">010-7788-9900</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">[Web발신]</div>
+            <div class="oxText">
+              [국세청] 미납 고지 안내<br>
+              <span class="oxMark oxUrgency" data-ox="urgency">오늘까지 미납 시 가산금/압류 진행</span>될 수 있습니다.<br>
+              고지서 확인: <span class="oxLink" data-ox="link">https://bit.ly/7kTAX-OK</span><br>
+              ※ 본문에 오탈자/어색한 문장 포함
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"기관은 보통 개인 휴대폰번호(010)로 ‘링크 클릭’을 요구하지 않아요. ‘오늘까지/압류’로 겁을 주는 문구도 대표적인 피싱 신호예요.",
+    explainWrong:"기관 사칭은 ‘불이익/압류’로 공포를 유발해요. 링크 대신 기관 공식 홈페이지(직접 접속)나 대표번호로 확인해야 해요."
+  },
+
+  /* O: 과태료 미납 + 금액 + 단축링크 + 재촉 */
+  {
+    id:"ox_fine_unpaid_sms",
+    typeLabel:"과태료 미납(금액/단축링크)",
+    answer:"O",
+    marks:["sender","link","urgency","money","context"],
+    suspectPoints:"• 010/웹발신 • 금액 제시로 심리 자극 • ‘오늘 24시’ 재촉 • 단축링크로 전자고지서 유도",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark" data-ox="sender">010-2468-1357</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">[Web발신]</div>
+            <div class="oxText">
+              [교통과태료] 미납 안내<br>
+              미납금액: <span class="oxMark" data-ox="money">64,000원</span><br>
+              <span class="oxMark oxUrgency" data-ox="urgency">오늘 24시까지</span> 미납 시 가산금이 부과될 수 있습니다.<br>
+              전자고지서: <span class="oxLink" data-ox="link">https://reurl.kr/FINE-64K</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"‘미납/가산금’으로 겁을 주고 단축링크를 눌러 전자고지서를 보게 하면 스미싱일 가능성이 높아요. 관련 기관 공식 앱/홈페이지에서 직접 조회하세요.",
+    explainWrong:"과태료는 문자 링크로 처리하지 말고 공식 경로(직접 접속)로 조회·납부 여부를 확인해야 해요."
+  },
+
+  /* O: 청첩장(지인 사칭) + 링크 */
+  {
+    id:"ox_wedding_invite",
+    typeLabel:"청첩장(지인 사칭/링크)",
+    answer:"O",
+    marks:["sender","link","context"],
+    suspectPoints:"• 모르는 010 • 단축링크 • 대화 맥락 없이 ‘청첩장’만 던짐",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark" data-ox="sender">010-4455-6677</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">[Web발신]</div>
+            <div class="oxText">
+              모바일 청첩장 도착 💍<br>
+              축하 인사 부탁드려요.<br>
+              <span class="oxLink" data-ox="link">https://reurl.kr/WED-2m9s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"지인 사칭 + 단축링크는 흔한 스미싱 패턴이에요. 링크를 누르기 전에 지인에게 ‘기존 연락처’로 먼저 확인하세요.",
+    explainWrong:"‘청첩장/초대장’은 호기심을 노려요. 링크 클릭 대신 전화/기존 대화방으로 사실 확인이 먼저예요."
+  },
+
+  /* O: 부고장 + 즉시 확인 + 링크 */
+  {
+    id:"ox_obituary",
+    typeLabel:"부고장(감정 자극/즉시 확인)",
+    answer:"O",
+    marks:["sender","link","urgency","context"],
+    suspectPoints:"• 감정 자극(부고) • ‘즉시 확인’ 압박 • 단축링크 • 발신번호/맥락 불명확",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark" data-ox="sender">010-3322-1100</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">[Web발신]</div>
+            <div class="oxText">
+              삼가 알려드립니다.<br>
+              부고장 확인 부탁드립니다.<br>
+              <span class="oxMark oxUrgency" data-ox="urgency">지금 바로 확인</span>:
+              <span class="oxLink" data-ox="link">https://tinyurl.com/bo-go-24</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"부고장은 ‘급한 마음’을 이용해 클릭을 유도해요. 휴대폰번호 발신 + 링크 조합이면 특히 조심해야 해요.",
+    explainWrong:"부고 내용은 사실 확인(전화)부터! 링크 클릭이나 앱 설치/권한 요청이 나오면 즉시 중단하세요."
+  },
+
+  /* O: 환급금 + 링크 + 개인정보 유도 */
+  {
+    id:"ox_loan_refund",
+    typeLabel:"환급금(금액 제시/링크)",
+    answer:"O",
+    marks:["sender","link","money","context"],
+    suspectPoints:"• ‘환급금’으로 유혹 • 금액 제시 • 단축링크로 서류/본인확인 유도",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark" data-ox="sender">010-9090-1212</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">[Web발신]</div>
+            <div class="oxText">
+              [금융환급센터] 대출 이자 과납 환급 안내<br>
+              환급액: <span class="oxMark" data-ox="money">312,000원</span><br>
+              서류/본인확인: <span class="oxLink" data-ox="link">https://reurl.kr/RF-31a2</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"‘환급금/금액 제시’ + 링크는 클릭을 유도하는 전형적 수법이에요. 금융 관련은 반드시 공식 앱/대표번호로 확인하세요.",
+    explainWrong:"환급/대출은 공식 경로 확인이 원칙이에요. 문자 링크로 서류 확인/인증 요구가 나오면 중단하세요."
+  },
+
+  /* O: 보안 알림 + 링크 + OTP 유도 */
+  {
+    id:"ox_personal_leak",
+    typeLabel:"보안알림(OTP 입력 유도)",
+    answer:"O",
+    marks:["sender","link","otp","urgency","context"],
+    suspectPoints:"• ‘유출/제한’ 공포 • ‘즉시 확인’ 재촉 • 링크로 이동 • OTP 입력 요구",
+    messageHtml: `
+      <div class="oxMsgCard">
+        <div class="oxMsgTop"><span class="oxMark" data-ox="sender">010-5555-8888</span></div>
+        <div class="oxMsgBody">
+          <div class="oxMsgBubble">
+            <div class="oxWeb">[Web발신]</div>
+            <div class="oxText">
+              [보안알림] 계정 정보 유출 의심 로그인 감지<br>
+              <span class="oxMark oxUrgency" data-ox="urgency">즉시 확인</span>하지 않으면 이용이 제한됩니다.<br>
+              보안확인: <span class="oxLink" data-ox="link">https://bit.ly/secure-check-01</span><br>
+              인증번호(OTP) 입력 필요: <span class="oxMark" data-ox="otp">6자리</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    explainRight:"‘계정 유출/즉시 확인’으로 급하게 만들고, 링크/OTP 입력을 유도하면 매우 위험해요(정보 탈취 가능).",
+    explainWrong:"보안 알림은 링크로 유도하는 경우가 많아요. 앱을 직접 열어 로그인 기록을 확인하고, OTP/비밀번호는 절대 입력/공유하지 마세요."
+  },
+];
+
+/* === 카드 함수 === */
+function fmtKoreanDateTime(ts){
+  const d = new Date(Number(ts||0));
+  if(!Number.isFinite(d.getTime())) return "—";
+  return d.toLocaleString("ko-KR", {year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit"});
+}
+function scoreRangeLabel(score){
+  const s = Number(score||0);
+  if(!Number.isFinite(s)) return {label:"—", idx:-1};
+  if(s >= 85) return {label:"양호", idx:3};
+  if(s >= 70) return {label:"보통", idx:2};
+  if(s >= 55) return {label:"주의", idx:1};
+  return {label:"취약", idx:0};
+}
+
+/* === 마지막 결과 복원 후 결과로 이동 === */
+function restoreLastResultToState(){
+  try{
+    const expId = localStorage.getItem(LS_LAST_EXP);
+    const sesJson = localStorage.getItem(LS_LAST_SESSION);
+    if(!expId || !sesJson) return null;
+    const ses = JSON.parse(sesJson);
+    if(!ses || ses.expId !== expId || !Array.isArray(ses.picks)) return null;
+
+    // 덮어쓰기
+    state.analytics.sessions = (state.analytics.sessions || []).filter(s => s?.expId !== expId);
+    state.analytics.sessions.push(ses);
+    return expId;
+  }catch(e){
+    return null;
+  }
+}
+
+/*** 공유 ***/
+function prevention3Lines(){
+  return [
+    easyText("1) 급하면 멈추기: 링크/인증/송금 요구는 일단 정지"),
+    easyText("2) 공식 경로 확인: 앱/웹 직접 접속 또는 대표번호·기존 저장번호로 콜백해 확인"),
+    easyText("3) 기록·차단·신고: 캡처/번호/계좌·링크 확보 후 신고")
+  ].join("\n");
+}
+async function shareApp(message){
+  const title = "피싱 예방 체험";
+  const base = message || "피싱 예방 체험 같이 해봐요.";
+  const text = `${base}\n\n[피싱 범죄예방수칙 요약]\n${prevention3Lines()}`;
+
+  /* 공유 링크는 다른 기기에서 0점 */
+  let url = location.href;
+  try{
+    const did = getOrCreateDeviceId();
+    const u = new URL(location.href);
+    u.searchParams.set("shared","1");
+    u.searchParams.set("did", String(did||""));
+    url = u.toString();
+  }catch(e){}
+
+  try{
+    if(navigator.share){
+      await navigator.share({ title, text, url });
+      return true;
+    }
+  }catch(e){ return false; }
+  try{
+    await navigator.clipboard.writeText(`${text}\n\n${url}`);
+    showBanner("공유", "링크가 클립보드에 복사됐어요.", false);
+    return true;
+  }catch(e){
+    showBanner("공유", "이 기기에서는 자동 공유가 어려워요. 주소를 직접 복사해 주세요.", false);
+    return false;
+  }
+}
+
+/*** 메뉴 ***/
+const menuOverlay = document.getElementById("menuOverlay");
+document.getElementById("menuBtn").onclick = ()=> menuOverlay.classList.add("show");
+document.getElementById("menuClose").onclick = ()=> menuOverlay.classList.remove("show");
+menuOverlay.addEventListener("click", (e)=>{ if(e.target===menuOverlay) menuOverlay.classList.remove("show"); });
+
+document.getElementById("goHomeMenu").onclick = ()=>{
+  menuOverlay.classList.remove("show");
+  go("home",{},true);
+};
+document.getElementById("goExpMenu").onclick = ()=>{
+  menuOverlay.classList.remove("show");
+  go("case_list",{},true);
+};
+const PROMO_VIDEO_URL = "https://naver.com";
+
+document.getElementById("promoVideoMenu").onclick = ()=>{
+  menuOverlay.classList.remove("show");
+  window.open(PROMO_VIDEO_URL, "_blank", "noopener,noreferrer");
+};
+document.getElementById("shareMenu").onclick = async ()=>{
+  menuOverlay.classList.remove("show");
+  await shareApp("가족/지인에게 공유할게요. 이 링크로 같이 체험해봐요!");
+};
+
+/*** 폴케어 클릭하면 집으로 ***/
+(function(){
+  const brandHome = document.getElementById("brandHome");
+  if(!brandHome) return;
+
+  const pressOn  = ()=> brandHome.classList.add("polcare-brand-press");
+  const pressOff = ()=> brandHome.classList.remove("polcare-brand-press");
+
+  brandHome.addEventListener("mousedown", pressOn);
+  brandHome.addEventListener("mouseup", pressOff);
+  brandHome.addEventListener("mouseleave", pressOff);
+  brandHome.addEventListener("touchstart", pressOn, {passive:true});
+  brandHome.addEventListener("touchend", pressOff, {passive:true});
+  brandHome.addEventListener("touchcancel", pressOff, {passive:true});
+
+  brandHome.addEventListener("click", (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    try{ document.getElementById("menuOverlay")?.classList.remove("show"); }catch(_){}
+    try{ document.getElementById("creditsOverlay")?.classList.remove("show"); }catch(_){}
+    try{ hideBanner(); }catch(_){}
+    go("home", {}, true);
+  });
+})();
+
+/*** 만든이(크레딧) ***/
+(function(){
+  const creditsOverlay = document.getElementById("creditsOverlay");
+  const creditsClose = document.getElementById("creditsClose");
+  const creditsRoll = document.getElementById("creditsRoll");
+
+  const creditsLines = [
+    "폴케어(Pol_Care)",
+    "<span class='small'>피싱 범죄예방 모의체험</span>",
+    "",
+    "기획 / 제작",
+    "<span class='small'>전남경찰청 영암경찰서 범죄예방대응과</span>",
+    "",
+    "디자인 / 아이디어 / 홍보",
+    "<span class='small'>김진영 · 김은아</span>",
+    "",
+    "시나리오",
+    "<span class='small'>전남경찰청 영암경찰서 범죄예방대응과 · 수사과</span>",
+    "",
+    "Special Thanks",
+    "<span class='small'>영암군청 · 농협은행(영암군지부) · 광주은행(영암지점) · 새마을금고 · 메가커피(영암점 · 삼호점) · 지역사회 단체 등</span>",
+  ];
+
+  function openCredits(){
+    creditsRoll.innerHTML = creditsLines.map(l=>`<div>${l}</div>`).join("");
+    creditsRoll.style.animation = "none";
+    void creditsRoll.offsetHeight;
+    creditsRoll.style.animation = "";
+    creditsOverlay.classList.add("show");
+  }
+  function closeCredits(){ creditsOverlay.classList.remove("show"); }
+
+  creditsClose.onclick = closeCredits;
+  creditsOverlay.addEventListener("click",(e)=>{ if(e.target===creditsOverlay) closeCredits(); });
+
+  const creditsBtn = document.getElementById("creditsmenu") || document.getElementById("creditsMenu");
+  if(creditsBtn){
+    creditsBtn.onclick = ()=>{
+      menuOverlay.classList.remove("show");
+      openCredits();
+    };
+  }
+  window.openCredits = openCredits;
+})();
+
+/*** 퀴즈 팝업 ***/
+const quizOverlay = document.getElementById("quizOverlay");
+const qPromptEl = document.getElementById("qPrompt");
+const qChoicesEl = document.getElementById("qChoices");
+const qFeedback = document.getElementById("qFeedback");
+const fbTitle = document.getElementById("fbTitle");
+const fbBody = document.getElementById("fbBody");
+const quizProgressEl = document.getElementById("quizProgress");
+const qVisualEl = document.getElementById("qVisual");
+const quizHeadTitleEl = document.getElementById("quizHeadTitle");
+const oxExitBtn = document.getElementById("oxExitBtn");
+
+/* 1/3 표시하기 */
+function setQuizProgress(idx, total){
+  if(!quizProgressEl) return;
+  const t = Number(total || 0);
+  const i = Number(idx || 0);
+  if(t > 1 && i > 0){
+    quizProgressEl.textContent = `${i}/${t}`;
+    quizProgressEl.classList.remove("hidden");
+  }else{
+    quizProgressEl.textContent = "";
+    quizProgressEl.classList.add("hidden");
+  }
+}
+
+/* 퀴즈 슬라이드 접고 펼치기 */
+const quizToggleBtn = document.getElementById("quizSheetToggle");
+let quizCollapsed = false;
+
+function setQuizCollapsed(v){
+  quizCollapsed = !!v;
+  quizOverlay.classList.toggle("collapsed", quizCollapsed);
+  if(quizToggleBtn){
+    quizToggleBtn.setAttribute("aria-expanded", String(!quizCollapsed));
+  }
+}
+if(quizToggleBtn){
+  quizToggleBtn.addEventListener("click", (e)=>{
+    e.preventDefault();
+    e.stopPropagation();
+    setQuizCollapsed(!quizCollapsed);
+  });
+}
+quizOverlay.addEventListener("click", (e)=>{ e.stopPropagation(); });
+
+/* 보기 순서 정답 위치 랜덤 */
+function shuffleArray(arr){
+  const a = [...arr];
+  for(let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// 정답과 판별
+function isCorrectChoice(c){
+  return Number(c?.score || 0) > 0;
+}
+
+// qNo: 1,2,3... (progressInfo.idx)
+function orderChoicesWithAlternatingCorrect(choices, qNo){
+  const list = Array.isArray(choices) ? [...choices] : [];
+  const n = list.length;
+  if(n <= 1) return list;
+
+  const correct = list.filter(isCorrectChoice);
+  const wrong   = list.filter(c => !isCorrectChoice(c));
+
+  // 정답과 오답 구성이 애매하면 그냥
+  if(correct.length === 0 || wrong.length === 0) return shuffleArray(list);
+
+  let targetIndex = Math.floor(Math.random() * n);
+  targetIndex = targetIndex % n;
+
+  const correctShuffled = shuffleArray(correct);
+  const wrongShuffled   = shuffleArray(wrong);
+
+  const out = new Array(n).fill(null);
+  out[targetIndex] = correctShuffled.shift();
+
+  const rest = shuffleArray([...correctShuffled, ...wrongShuffled]);
+  for(let i=0; i<n; i++){
+    if(out[i] == null) out[i] = rest.shift();
+  }
+  return out;
+}
+
+/* O/X 하이라이트 유틸 */
+function oxClearHighlights(){
+  if(!qVisualEl) return;
+  qVisualEl.querySelectorAll("[data-ox]").forEach(el=>{
+    el.classList.remove("hi");
+  });
+  qVisualEl.querySelectorAll(".oxLink").forEach(el=>{
+    el.classList.remove("hi");
+  });
+  qVisualEl.querySelectorAll(".oxUrgency").forEach(el=>{
+    el.classList.remove("hi");
+  });
+}
+function oxApplyHighlights(marks){
+  if(!qVisualEl) return;
+  const set = new Set(Array.isArray(marks)?marks:[]);
+  qVisualEl.querySelectorAll("[data-ox]").forEach(el=>{
+    const k = el.getAttribute("data-ox");
+    if(set.has(k)) el.classList.add("hi");
+  });
+  // 링크/긴급 전용 효과
+  if(set.has("link")){
+    qVisualEl.querySelectorAll(".oxLink").forEach(el=> el.classList.add("hi"));
+  }
+  if(set.has("urgency")){
+    qVisualEl.querySelectorAll(".oxUrgency").forEach(el=> el.classList.add("hi"));
+  }
+}
+
+/* === O / X 퀴즈 표시 === */
+function showOXQuiz(q, run, progressInfo){
+  return new Promise((resolve)=>{
+    if(run?.aborted) return resolve(null);
+
+    // OX 모드 진입
+    quizOverlay.classList.add("oxMode");
+    if(quizHeadTitleEl) quizHeadTitleEl.textContent = "O / X 문제";
+
+    // 문제 나가기도 소개 화면으로
+    if(oxExitBtn){
+      oxExitBtn.onclick = (e)=>{
+        e.preventDefault();
+        e.stopPropagation();
+        try{ quizOverlay.classList.remove("show"); }catch(_){}
+        try{ quizOverlay.classList.remove("oxMode"); }catch(_){}
+        try{ setQuizCollapsed(false); }catch(_){}
+        try{ if(state.run){ state.run.abort(); state.run = null; } }catch(_){}
+        go("ox_intro", {}, true);
+        return resolve(null);
+      };
+    }
+
+    // 기존 다음버튼은 사용 안 함
+    const nextBtn = document.getElementById("quizNextBtn");
+    if(nextBtn){
+      nextBtn.classList.remove("on");
+      nextBtn.disabled = true;
+      nextBtn.onclick = null;
+    }
+
+    // 상태 초기화
+    qFeedback.classList.remove("show");
+    fbBody.innerHTML = "";
+    fbTitle.textContent = "피드백";
+    setQuizProgress(progressInfo?.idx, progressInfo?.total);
+
+    const idx = Number(progressInfo?.idx || 1);
+    qPromptEl.textContent = `Q${idx}. 이 메시지는 스미싱일까요?`;
+
+    // 시각영역
+    if(qVisualEl){
+      qVisualEl.innerHTML = q.messageHtml || "";
+    }
+    oxClearHighlights();
+
+    // 선택지: O / X
+    qChoicesEl.innerHTML = "";
+    qChoicesEl.style.display = "";
+    const row = document.createElement("div");
+    row.className = "oxChoiceRow";
+
+    const btnO = document.createElement("button");
+    btnO.className = "oxPickBtn";
+    btnO.textContent = "O. 네";
+
+    const btnX = document.createElement("button");
+    btnX.className = "oxPickBtn";
+    btnX.textContent = "X. 아니오";
+
+    row.appendChild(btnO);
+    row.appendChild(btnX);
+    qChoicesEl.appendChild(row);
+
+    let attempts = 0;
+    let firstTryCorrect = null;
+    let locked = false;
+
+    function resetForRetry(){
+      locked = false;
+      btnO.classList.remove("selected");
+      btnX.classList.remove("selected");
+      qFeedback.classList.remove("show");
+      fbBody.innerHTML = "";
+      oxClearHighlights();
+      qChoicesEl.style.display = "";
+    }
+
+    function showFeedback(userPick){
+      attempts++;
+      const correct = (userPick === q.answer);
+      if(firstTryCorrect === null) firstTryCorrect = correct;
+
+      // 피드백
+      qChoicesEl.style.display = "none";
+
+      // 직관적 표시
+      oxApplyHighlights(q.marks || []);
+
+      // 제목과 본문
+      fbTitle.textContent = correct ? "정답입니다!" : "틀렸습니다!";
+      const topLine = correct
+        ? "좋아요! 판단 포인트를 잘 잡았어요."
+        : "주의! 판단이 헷갈리면 링크/요구사항부터 다시 확인하세요.";
+
+      const why = correct ? (q.explainRight||"") : (q.explainWrong||"");
+
+      const actionLabel = correct
+        ? ((idx >= Number(progressInfo?.total||0)) ? "결과 보기" : "다음 문제풀기")
+        : "다시풀기";
+
+      const actionClass = correct ? "next" : "retry";
+
+      /* 문제별 포인트 표시 */
+      const pointsTitle = (q.answer === "X") ? "확인 포인트(정상 신호)" : "의심 포인트(시각 표시)";
+      const pointsText = (q.answer === "X")
+        ? (q.safePoints || "• 단축링크 없음 • 개인정보/OTP/결제 요구 없음 • 공식 경로(직접 접속) 안내")
+        : (q.suspectPoints || "• 휴대폰번호(010)·[Web발신] · 단축링크(URL) · ‘지금/오늘/즉시’ 압박 · OTP/개인정보/금전 요구");
+
+      fbBody.innerHTML = `
+        <div class="oxFbWrap">
+          <div>${escapeHtml(easyText(topLine))}</div>
+          <div class="why"><b>왜?</b><br>${escapeHtml(easyText(why))}</div>
+          <div class="why"><b>${escapeHtml(pointsTitle)}</b><br>
+            ${escapeHtml(easyText(pointsText))}
+          </div>
+          <div class="oxActionRow">
+            <button type="button" class="oxActionBtn ${actionClass}" id="oxActionBtn">${escapeHtml(actionLabel)}</button>
+          </div>
+        </div>
+      `;
+      qFeedback.classList.add("show");
+
+      const act = document.getElementById("oxActionBtn");
+      if(act){
+        act.onclick = ()=>{
+          if(run?.aborted) return resolve(null);
+          if(correct){
+            quizOverlay.classList.remove("show");
+            resolve({
+              id: q.id,
+              typeLabel: q.typeLabel,
+              firstTryCorrect: !!firstTryCorrect,
+              attempts,
+              answer: q.answer,
+              explainRight: q.explainRight || "",
+              explainWrong: q.explainWrong || ""
+            });
+          }else{
+            resetForRetry();
+          }
+        };
+      }
+    }
+
+    function onPick(pick){
+      if(run?.aborted) return resolve(null);
+      if(locked) return;
+      locked = true;
+
+      btnO.classList.toggle("selected", pick === "O");
+      btnX.classList.toggle("selected", pick === "X");
+
+      showFeedback(pick);
+    }
+
+    btnO.onclick = ()=> onPick("O");
+    btnX.onclick = ()=> onPick("X");
+
+    // 시트 열기
+    setQuizCollapsed(false);
+    quizOverlay.classList.add("show");
+  });
+}
+
+/* === 기존 showQuiz === */
+function showQuiz(q, run, progressInfo){
+  return new Promise((resolve)=>{
+    if(run?.aborted) return resolve(null);
+
+    // 기존 퀴즈 진입 시 OX 모드 해제
+    quizOverlay.classList.remove("oxMode");
+    if(quizHeadTitleEl) quizHeadTitleEl.textContent = "문제";
+    if(qVisualEl) qVisualEl.innerHTML = "";
+    oxClearHighlights();
+
+    // OX 나가기 버튼
+    if(oxExitBtn) oxExitBtn.onclick = null;
+
+    // OX 피드백
+    qChoicesEl.style.display = "";
+
+    const nextBtn = document.getElementById("quizNextBtn");
+    qFeedback.classList.remove("show");
+
+    setQuizProgress(progressInfo?.idx, progressInfo?.total);
+
+    qPromptEl.textContent = easyText(q.prompt || "문제");
+    qChoicesEl.innerHTML = "";
+
+    if(nextBtn){
+      nextBtn.classList.remove("on");
+      nextBtn.disabled = true;
+      nextBtn.onclick = null;
+    }
+
+    let pickedResult = null;
+    let selectedChoice = null;
+    let submitted = false;
+
+    const qNo = Number(progressInfo?.idx || 1);
+    const shuffledChoices = orderChoicesWithAlternatingCorrect((q.choices||[]), qNo);
+
+    if(nextBtn){
+      nextBtn.textContent = "다음";
+      nextBtn.disabled = true;
+      nextBtn.classList.remove("on");
+
+      nextBtn.onclick = ()=>{
+        if(run?.aborted) return resolve(null);
+        if(!selectedChoice) return;
+
+        if(!submitted){
+          const delta = Number(selectedChoice.score || 0);
+          const good = delta > 0;
+
+          fbTitle.textContent = good ? "좋아요 ✔" : "주의🚨";
+          const fbTextRaw = selectedChoice.feedback || (good
+            ? "사기(피싱)일 수 있는 신호를 잘 잡았어요. 다음으로 이어집니다."
+            : "이 선택은 위험할 수 있어요. ‘멈춤 → 공식 채널로 다시 확인(검증)’이 핵심입니다.");
+
+          const fbText = easyText(fbTextRaw);
+
+          const whyText = selectedChoice.why ? easyText(String(selectedChoice.why)) : "";
+          fbBody.innerHTML =
+            `${escapeHtml(fbText)}`
+            + (whyText.trim()
+                ? `<div class="why"><b>왜?</b><br>${escapeHtml(whyText)}</div>`
+                : ``);
+
+          qFeedback.classList.add("show");
+
+          pickedResult = { choice: selectedChoice, good, delta };
+          submitted = true;
+
+          qChoicesEl.querySelectorAll(".choice").forEach(b=> b.disabled = true);
+
+          nextBtn.disabled = false;
+          nextBtn.classList.add("on");
+          return;
+        }
+
+        quizOverlay.classList.remove("show");
+        resolve(pickedResult);
+      };
+    }
+
+    shuffledChoices.forEach((c, idx)=>{
+      const btn = document.createElement("button");
+      btn.className = "choice";
+      btn.textContent = easyText(c.text || ("선택 " + (idx+1)));
+
+      btn.onclick = ()=>{
+        if(run?.aborted) return resolve(null);
+        if(submitted) return;
+
+        selectedChoice = c;
+
+        qChoicesEl.querySelectorAll(".choice").forEach(b=> b.classList.remove("selected"));
+        btn.classList.add("selected");
+
+        if(nextBtn){
+          nextBtn.disabled = false;
+          nextBtn.classList.add("on");
+        }
+      };
+
+      qChoicesEl.appendChild(btn);
+    });
+
+    setQuizCollapsed(false);
+    quizOverlay.classList.add("show");
+  });
+}
+
+/*** 분석 ***/
+function applyVectorToTotals(vector){
+  DIMENSIONS.forEach(d=>{
+    const v = Number(vector?.[d.key] || 0);
+    if(!Number.isFinite(v) || v === 0) return;
+    state.analytics.totals[d.key].sum += v;
+    state.analytics.totals[d.key].max += Math.abs(v);
+  });
+}
+function calcScoresFromSession(expId){
+  const ses = [...state.analytics.sessions].reverse().find(s => s.expId === expId);
+  const picks = ses?.picks || [];
+
+  const totalQ = picks.length;
+  const correctQ = picks.filter(p => !!p.good).length;
+
+  const dims = {};
+  DIMENSIONS.forEach(d => {
+    let touched = 0;
+    let ok = 0;
+    for(const p of picks){
+      const v = Number(p.vector?.[d.key] || 0);
+      if(v !== 0){
+        touched++;
+        if(p.good) ok++;
+      }
+    }
+    dims[d.key] = touched ? Math.round((ok / touched) * 100) : null;
+  });
+
+  const vals = Object.values(dims).filter(v => Number.isFinite(v));
+  const overall = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0) / vals.length) : 0;
+
+  return { overall, dims, totalQ, correctQ };
+}
+
+function startSession(expId){
+  const exp = getSCENARIOS()[expId];
+  return { expId, title: exp?.title || expId, at: Date.now(), picks:[] };
+}
+
+/*** 대화 속도 ***/
+const MESSAGE_INTERVAL_MS = 5000;
+
+/*** 읽기 대기 ***/
+const MIN_READ_MS = 1600;
+const MAX_READ_MS = 3600;
+function calcReadDelay(text){
+  const len = String(text||"").length;
+  return Math.min(MAX_READ_MS, Math.max(MIN_READ_MS, 1100 + len*22));
+}
+
+/*** 대화 분기 반응 태그 ***/
+function normalizeAfterPayload(after){
+  if(!after) return [];
+  if(typeof after === "string") return [{ from:"other", text: after }];
+  if(Array.isArray(after)){
+    return after.map(x=>{
+      if(typeof x === "string") return { from:"other", text: x };
+      if(x && typeof x === "object") return { from:(x.from||"other"), text:(x.text||""), delayMs: x.delayMs };
+      return null;
+    }).filter(Boolean);
+  }
+  if(after && typeof after === "object" && (after.text || after.from)){
+    return [{ from:(after.from||"other"), text:(after.text||"") }];
+  }
+  return [];
+}
+function defaultOtherReaction(good, step){
+  const prompt = String(step?.prompt || "");
+  if(good){
+    if(/콜백|전화|확인/.test(prompt)) return "왜 굳이 전화해… 지금 시간이 없어. 여기서 그냥 처리하면 돼.";
+    if(/링크|클릭|URL/.test(prompt)) return "아니 링크만 눌러서 확인만 해주면 되는데… 잠깐이면 끝나.";
+    if(/인증|OTP|비밀번호|신분증/.test(prompt)) return "그럼 인증번호만 1번만 알려줘… 진짜 마지막이야.";
+    if(/송금|결제|돈/.test(prompt)) return "지금 안 하면 큰일 나. 빨리 처리해야 해.";
+    return "지금 급해서 그래… 그냥 지금 바로 해줘.";
+  }else{
+    if(/콜백|전화|확인/.test(prompt)) return "그래, 그러면 내가 지금 안내해줄게. 끊지 말고 그대로 따라와.";
+    if(/링크|클릭|URL/.test(prompt)) return "맞아. 링크 들어가서 확인 버튼만 누르면 돼.";
+    if(/인증|OTP|비밀번호|신분증/.test(prompt)) return "응. 문자로 오는 인증번호(OTP)만 보내줘. 그걸로 끝나.";
+    if(/송금|결제|돈/.test(prompt)) return "좋아. 지금 안내하는 계좌로 바로 보내줘. 늦으면 안 돼.";
+    return "오케이. 그럼 내가 말하는 순서대로만 하면 돼.";
+  }
+}
+
+/*** 체험 시작 ***/
+function beginExperienceByCase(caseId){
+  const c = getCASES().find(x=>x.id===caseId);
+  if(!c) return go("case_list",{},true);
+  const exp = getSCENARIOS()[c.experienceId];
+  if(!exp) return;
+
+  resetTotals();
+
+  if(exp.type==="messenger"){
+    state.pendingExp = { expId:c.experienceId, type:"messenger" };
+    loudNotify(state.run);
+    showBanner("알림", "메시지가 도착했습니다.", false);
+
+    clearStickyNotifyTimer();
+    stickyNotifyTimer = setTimeout(()=>{
+      loudNotify(state.run);
+      showBanner("알림", `아래 알림을 눌러 내용을 확인하세요.`, true);
+    }, 2000);
+
+    go("push_gate",{ expId:c.experienceId }, false);
+    return;
+  }
+
+  if(exp.type==="call"){
+    state.pendingExp = { expId:c.experienceId, type:"call" };
+    go("exp_call",{ expId:c.experienceId }, false);
+    return;
+  }
+}
+
+/* === O/X 체험 === */
+function startOxSession(){
+  if(state.run) state.run.abort();
+  const run = makeRun();
+  state.run = run;
+
+  state.ox.session = {
+    at: Date.now(),
+    results: [],
+    total: OX_QUESTIONS.length
+  };
+
+  try{
+    localStorage.setItem(LS_OX_LAST, JSON.stringify(state.ox.session));
+  }catch(e){}
+
+  oxNext(run);
+}
+
+async function oxNext(run){
+  if(run?.aborted) return;
+
+  const ses = state.ox.session;
+  if(!ses) return;
+
+  const idx = ses.results.length;
+  if(idx >= OX_QUESTIONS.length){
+    // 완료
+    try{ localStorage.setItem(LS_OX_LAST, JSON.stringify(ses)); }catch(e){}
+    go("ox_result", {}, false);
+    return;
+  }
+
+  const q = OX_QUESTIONS[idx];
+  const res = await showOXQuiz(q, run, { idx: idx+1, total: OX_QUESTIONS.length });
+  if(!res || run?.aborted) return;
+
+  ses.results.push(res);
+  try{ localStorage.setItem(LS_OX_LAST, JSON.stringify(ses)); }catch(e){}
+  oxNext(run);
+}
+
+/*** 렌더 라우터 ***/
+function render(){
+  const { name, params } = state.route;
+  if(name==="home") return renderHome();
+  if(name==="case_list") return renderCaseList();
+  if(name==="case_detail") return renderCaseDetail(params.caseId);
+  if(name==="push_gate") return renderPushGate(params.expId);
+  if(name==="exp_messenger") return renderMessengerExp(params.expId);
+  if(name==="exp_call") return renderCallExp(params.expId);
+  if(name==="report") return renderReport();
+  if(name==="result") return renderResult(params);
+
+  /* O/X 체험 라우트 */
+  if(name==="ox_intro") return renderOxIntro();
+  if(name==="ox_result") return renderOxResult();
+
+  return go("home",{},true);
+}
+
+/*** 홈 ***/
+let homeGuideTimer = null;
+
+function renderHome(){
+  if(homeGuideTimer){ clearInterval(homeGuideTimer); homeGuideTimer = null; }
+
+  const slidesRaw = (Array.isArray(HOME_GUIDE_SLIDES) && HOME_GUIDE_SLIDES.length > 0)
+  ? HOME_GUIDE_SLIDES
+  : [{ img:"", href:"" }];
+
+  const slides = slidesRaw.map(s=>{
+    const img = (s?.img && String(s.img).trim()) ? s.img : (s?.href || "");
+    return { img, href: s?.href || "" };
+  });
+
+  const heroBgVar = (HOME_HERO_BG_URL && String(HOME_HERO_BG_URL).trim())
+    ? `--home-hero-bg: url('${escapeHtml(HOME_HERO_BG_URL)}');`
+    : `--home-hero-bg: none;`;
+
+  main.innerHTML = `
+    <div class="card" style="padding:12px; position:relative; overflow:hidden;">
+      <div class="homeHeroText ${HOME_HERO_BG_URL && String(HOME_HERO_BG_URL).trim() ? "hasBg" : ""}"
+           style="${heroBgVar}">
+        <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(17px + var(--fontUp));">
+          피싱 범죄는 예방이 최선입니다.</div>
+
+        <div style="margin-top:8px;color:var(--muted);font-size:calc(15px + var(--fontUp));line-height:1.55;">
+          <div><b>나와 소중한 사람을 지키는 방법.</b></div>
+          <div style="margin-top:8px;">
+            지금 ‘대응절차’과 ‘안전지수’를 확인하세요.
+          </div>
+          <div style="margin-top:10px;"><b>한번의 체험이, 평생의 피해를 막습니다.</b></div>
+        </div>
+      </div>
+
+      <div class="cta" style="margin-top:14px;">
+        <button class="btn primary block" id="goExp">체험 시작</button>
+
+        <!-- 홈 화면에 O/X 문제풀기 버튼 -->
+        <button class="btn ox block" id="goOx">O / X 문제풀기</button>
+
+        <button class="btn ghost block" id="goShare">공유하기</button>
+      </div>
+    </div>
+
+    <div class="homeDashGrid" style="grid-template-columns: 1fr;">
+      <div class="card homeTile" id="homeSafetyCard">
+        <div class="homeTileHead" style="background: linear-gradient(180deg, rgba(252,246,228,1), rgba(252,246,228,1));">
+          <div class="ttl">나의 현재 안전지수</div>
+          <div class="homeBadge sky" id="homeSafetyBadge">체험 필요</div>
+        </div>
+
+        <div class="homeTileBody">
+          <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:10px;">
+            <div class="homeBigScore" id="homeSafetyScore">—</div>
+            <div style="text-align:right;">
+              <div class="homeMiniMuted" id="homeSafetyLast">마지막 체험: —</div>
+            </div>
+          </div>
+
+          <div class="homeSegWrap" aria-label="안전지수 구간 그래프">
+            <div class="homeSegBar">
+              <div class="homeSeg" id="seg0"></div>
+              <div class="homeSeg" id="seg1"></div>
+              <div class="homeSeg" id="seg2"></div>
+              <div class="homeSeg" id="seg3"></div>
+            </div>
+            <div class="homeSegMarker" id="homeSegMarker" aria-hidden="true"></div>
+            <div class="homeSegLabels" aria-hidden="true">
+              <div><b>0~54(취약)</b></div><div><b>55~69(주의)</b></div><div><b>70~84(보통)</b></div><div><b>85~100(양호)</b></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px;padding:0;overflow:hidden;">
+      <div style="padding:16px 16px 0;">
+        <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(15px + var(--fontUp));">관련 안내</div>
+      </div>
+
+      <div class="slider" style="padding:0;overflow:hidden;">
+        <div class="slideTrack" id="homeGuideTrack">
+          ${slides.map((s,i)=>`
+            <div class="slide" data-idx="${i}">
+              <div class="guidePh" style="cursor:pointer;">
+                ${
+                  (s.img && String(s.img).trim())
+                    ? `<img alt="안내 이미지 ${i+1}" src="${escapeHtml(s.img)}" />`
+                    : `<div class="big">안내 이미지 ${i+1}</div><div class="small">HOME_GUIDE_SLIDES[${i}]에 이미지 URL 또는 href 입력</div>`
+                }
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+      <div class="dots" id="homeGuideDots" style="padding-bottom:12px;"></div>
+    </div>
+  `;
+
+  document.getElementById("goExp").onclick = ()=> go("case_list",{},true);
+
+  // O/X 체험 시작 버튼
+  document.getElementById("goOx").onclick = ()=> go("ox_intro", {}, false);
+
+  document.getElementById("goShare").onclick = ()=> shareApp("나와 소중한 사람을 지키는 연습, 지금 피싱 범죄 '대응절차'와 나의 '안전지수'를 체험해봐요!");
+
+  (function initHomeSafety(){
+    let lastScore = null;
+    let lastAt = null;
+
+    /* 아무것도 안한 상태 0점과 체험 필요:
+       - LS_LAST_EXP + LS_LAST_SESSION(정상 세션)이 없으면 점수 표시하지 않음(=0점 처리) */
+    let hasRealSession = false;
+    try{
+      const expId = localStorage.getItem(LS_LAST_EXP);
+      const sesJson = localStorage.getItem(LS_LAST_SESSION);
+      if(expId && sesJson){
+        const ses = JSON.parse(sesJson);
+        if(ses && ses.expId === expId && Array.isArray(ses.picks) && ses.picks.length > 0){
+          hasRealSession = true;
+        }
+      }
+    }catch(e){ hasRealSession = false; }
+
+    // 공유로 들어온 기기면 홈 점수는 무조건 0점
+    try{
+      if(localStorage.getItem(LS_SHARED_VIEW) === "1"){
+        hasRealSession = false;
+      }
+    }catch(e){}
+
+    try{
+      if(hasRealSession){
+        const s = localStorage.getItem(LS_LAST_SCORE);
+        const t = localStorage.getItem(LS_LAST_AT);
+        if(s != null) lastScore = Number(s);
+        if(t != null) lastAt = Number(t);
+      }
+    }catch(e){}
+
+    const scoreEl = document.getElementById("homeSafetyScore");
+    const badgeEl = document.getElementById("homeSafetyBadge");
+    const lastEl  = document.getElementById("homeSafetyLast");
+
+    const segEls = [
+      document.getElementById("seg0"),
+      document.getElementById("seg1"),
+      document.getElementById("seg2"),
+      document.getElementById("seg3"),
+    ];
+    const marker = document.getElementById("homeSegMarker");
+
+    function setBadge(label){
+      badgeEl.textContent = label;
+      badgeEl.className = "homeBadge sky";
+      if(label === "양호") badgeEl.className = "homeBadge green";
+      else if(label === "보통") badgeEl.className = "homeBadge sky";
+      else if(label === "주의") badgeEl.className = "homeBadge orange";
+      else if(label === "취약") badgeEl.className = "homeBadge red";
+      else if(label === "체험 필요") badgeEl.className = "homeBadge sky";
+    }
+
+    if(Number.isFinite(lastScore)){
+      scoreEl.textContent = `${lastScore}점`;
+      const r = scoreRangeLabel(lastScore);
+      setBadge(r.label);
+      if(Number.isFinite(lastAt)) lastEl.textContent = "마지막 체험: " + fmtKoreanDateTime(lastAt);
+      else lastEl.textContent = "마지막 체험: —";
+
+      segEls.forEach(el=> el && el.classList.remove("on"));
+      if(r.idx >= 0 && segEls[r.idx]) segEls[r.idx].classList.add("on");
+
+      const pct = Math.max(0, Math.min(100, lastScore));
+      marker.style.left = pct + "%";
+      marker.classList.add("on");
+    }else{
+      scoreEl.textContent = "0점";
+      setBadge("체험 필요");
+      lastEl.textContent = "마지막 체험: —";
+      segEls.forEach(el=> el && el.classList.remove("on"));
+      marker.classList.remove("on");
+    }
+
+    /* 홈 안전지수 카드 클릭하면 마지막 화면 복원 */
+    const safetyCard = document.getElementById("homeSafetyCard");
+    if(safetyCard){
+      safetyCard.style.cursor = "pointer";
+      safetyCard.onclick = ()=>{
+        const expId = restoreLastResultToState();
+        if(!expId){
+          showBanner("안내", "아직 체험한 이력이 없어요.", false);
+          return;
+        }
+        go("result", { expId }, false);
+      };
+    }
+
+  })();
+
+  const track = document.getElementById("homeGuideTrack");
+  const dots = document.getElementById("homeGuideDots");
+  let idx = 0;
+
+  function getSlideW(){
+    const rect = track.parentElement.getBoundingClientRect();
+    return Math.min(rect.width, 560);
+  }
+  function syncSlideWidth(w){
+    track.querySelectorAll(".slide").forEach(sl => { sl.style.width = w + "px"; });
+  }
+
+  function renderDots(){
+    dots.innerHTML = slides.map((_,i)=>`<span class="dot ${i===idx?'on':''}"></span>`).join("");
+  }
+  function setIdx(i){
+    idx = Math.max(0, Math.min(slides.length-1, i));
+    const w = getSlideW();
+    syncSlideWidth(w);
+    track.style.transform = `translateX(${-idx * w}px)`;
+    renderDots();
+  }
+
+  homeGuideTimer = setInterval(()=> setIdx((idx+1) % slides.length), 5000);
+
+  let startX = null;
+  track.parentElement.addEventListener("touchstart",(e)=>{ startX = e.touches[0].clientX; },{passive:true});
+  track.parentElement.addEventListener("touchend",(e)=>{
+    if(startX==null) return;
+    const endX = e.changedTouches[0].clientX;
+    const dx = endX - startX;
+    if(dx < -40) setIdx(idx+1);
+    if(dx > 40) setIdx(idx-1);
+    startX = null;
+  },{passive:true});
+
+  track.addEventListener("click",(e)=>{
+    const slideEl = e.target.closest(".slide");
+    if(!slideEl) return;
+    const i = Number(slideEl.dataset.idx || 0);
+    const href = slides?.[i]?.href || "";
+    if(href && String(href).trim()){
+      window.open(href, "_blank", "noopener,noreferrer");
+    }else{
+      showBanner("안내", "이 이미지의 새창 링크(href)가 비어있어요. HOME_GUIDE_SLIDES에 입력해 주세요.", false);
+    }
+  });
+
+  window.addEventListener("resize", ()=> setIdx(idx));
+  renderDots();
+  syncSlideWidth(getSlideW());
+  setIdx(0);
+}
+
+/* === O/X 체험 소개 화면 === */
+function renderOxIntro(){
+  main.innerHTML = `
+    <div class="oxIntroStage">
+      <div class="oxIntroCard">
+        <div class="oxIntroTop">
+          <div class="oxIntroSub">문자메시지를 이용한 휴대폰 해킹 및 피싱 수법을 알아보세요</div>
+
+          <div class="oxIntroHint">
+            ‘네/아니요’로 빠르게 풀어보며,<br>
+            <b>어디가 의심 포인트인지</b> 화면에서 바로 표시돼요.
+          </div>
+        </div>
+
+        <div class="oxIntroPreview">
+          <div class="oxMsgCard">
+            <div class="oxMsgTop"><span class="oxMark">예시 화면</span></div>
+            <div class="oxMsgBody">
+              <div class="oxMsgBubble">
+                <div class="oxWeb">[Web발신]</div>
+                <div class="oxText">
+                  택배 반송 안내<br>
+                  <span class="oxMark oxUrgency">오늘 18시까지</span> 주소 확인 필요<br>
+                  <span class="oxLink">https://reurl.kr/xxxx</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:10px;color:rgba(31,36,48,.74);font-size:calc(13px + var(--fontUp));line-height:1.55;text-align:left;">
+            <b>팁</b> · 링크(주소) 클릭 유도 + ‘오늘/즉시’ 재촉 + 인증/개인정보/금전 언급이 나오면, 한 번 더 의심하세요.
+          </div>
+        </div>
+
+        <div class="oxIntroBottom">
+          <button class="oxIntroBtn start" id="oxIntroStart">시작하기</button>
+          <button class="oxIntroBtn back" id="oxIntroBack">뒤로가기</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("oxIntroBack").onclick = ()=> go("home", {}, true);
+  document.getElementById("oxIntroStart").onclick = ()=> startOxSession();
+}
+
+/* === O/X 결과 화면 === */
+function renderOxResult(){
+  const ses = state.ox.session || (()=>{
+    try{
+      const j = localStorage.getItem(LS_OX_LAST);
+      return j ? JSON.parse(j) : null;
+    }catch(e){ return null; }
+  })();
+
+  const results = Array.isArray(ses?.results) ? ses.results : [];
+  const total = OX_QUESTIONS.length;
+
+  // 맞히고 틀린 유형
+  const correctFirst = results.filter(r=>r.firstTryCorrect);
+  const wrongFirst = results.filter(r=>!r.firstTryCorrect);
+
+  main.innerHTML = `
+    <div class="resultWrap">
+      <div class="card" style="padding:16px;">
+        <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(16px + var(--fontUp));">O / X 체험 결과</div>
+        <div style="margin-top:8px;color:rgba(31,36,48,.72);font-size:calc(13px + var(--fontUp));line-height:1.55;">
+          총 ${total}유형 중 <b>${correctFirst.length}</b>유형을 첫 시도에 맞혔어요.
+        </div>
+
+        <div class="boxedSection" style="margin-top:12px;">
+          <div style="font-weight:1000;color:rgba(31,36,48,.92);">맞힌 유형(첫 시도 정답)</div>
+          ${
+            correctFirst.length
+              ? correctFirst.map(r=>`
+                <div style="margin-top:10px;">
+                  • <b>${escapeHtml(r.typeLabel)}</b><br>
+                  <span style="color:#1D9A6C;font-weight:900;">왜 맞았을까?</span>
+                  ${escapeHtml(easyText(r.explainRight || "—"))}
+                </div>
+              `).join("")
+              : `<div style="margin-top:10px;">• 첫 시도에 맞힌 유형이 없습니다.</div>`
+          }
+        </div>
+
+        <div class="boxedSection" style="margin-top:12px;">
+          <div style="font-weight:1000;color:rgba(31,36,48,.92);">틀린 유형(첫 시도 오답)</div>
+          ${
+            wrongFirst.length
+              ? wrongFirst.map(r=>`
+                <div style="margin-top:10px;">
+                  • <b>${escapeHtml(r.typeLabel)}</b> <span style="color:rgba(31,36,48,.60);">(시도 ${escapeHtml(String(r.attempts||1))}회)</span><br>
+                  <span style="color:#D45050;font-weight:900;">왜 틀렸을까?</span>
+                  ${escapeHtml(easyText(r.explainWrong || "—"))}<br>
+                  <span style="color:#2D70C9;font-weight:900;">정답 포인트</span>
+                  ${escapeHtml(easyText(r.explainRight || "—"))}
+                </div>
+              `).join("")
+              : `<div style="margin-top:10px;">• 첫 시도에 틀린 유형이 없습니다 👍</div>`
+          }
+        </div>
+
+        <div class="cta" style="margin-top:14px;">
+          <button class="btn primary block" id="oxRetryAll">다시하기</button>
+          <button class="btn ghost block" id="oxGoHome">첫 화면</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("oxRetryAll").onclick = ()=>{
+    go("ox_intro", {}, true);
+  };
+  document.getElementById("oxGoHome").onclick = ()=> go("home", {}, true);
+}
+
+
+/*** 유형 리스트 ***/
+function renderCaseList(){
+  const items = getCASES();
+  main.innerHTML = `
+    <div class="caseList">
+      ${items.map(c=>`
+        <div class="card caseItem" data-case="${escapeHtml(c.id)}">
+          <div class="caseBody">
+            <div class="caseTop">
+              <div style="min-width:0;flex:1">
+                <p class="caseTitle">${escapeHtml(c.title)}</p>
+                <p class="caseSub">${escapeHtml(c.subtitle)}</p>
+              </div>
+              ${catChip(c.category)}
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+
+    <div class="cta" style="margin-top:16px;">
+      <button class="btn ghost block" id="caseListBack">뒤로</button>
+    </div>
+  `;
+
+  main.querySelectorAll("[data-case]").forEach(el=>{
+    el.onclick = ()=> go("case_detail",{ caseId: el.dataset.case });
+  });
+
+  const backBtn = document.getElementById("caseListBack");
+  if(backBtn){
+    backBtn.onclick = ()=> go("home", {}, true);
+  }
+}
+
+/*** 상세 ***/
+function buildEasyExplainForCase(c){
+  const exp = getSCENARIOS()?.[c?.experienceId];
+  const isCall = exp?.type === "call";
+  const ui = exp?.ui || "";
+  const kind = isCall ? "전화" : (ui==="kakao" ? "카톡" : (ui==="sms" ? "문자" : "메시지"));
+
+  const t = `${c?.title||""} ${c?.subtitle||""} ${(c?.info?.keywords||[]).join(" ")}`.trim();
+  const has = (re)=> re.test(t);
+
+  const headLine = isCall
+    ? "이건 전화 사기(보이스피싱) 상황을 ‘안전하게’ 연습하는 체험이에요."
+    : "이건 문자/메신저 사기(스미싱/피싱) 상황을 ‘안전하게’ 연습하는 체험이에요.";
+
+  const baseNoticeTitle = `준비됐나요? 지금부터 ‘가짜 ${kind}’ 상황이 시작돼요 😊`;
+  const baseNoticeBody  = "실전처럼 보이지만 학습용 화면이라서, 실제로 돈이 빠져나가거나 설치가 되지 않아요. 천천히 읽고 선택해보면 됩니다!";
+
+  const mk = (situation, top3, action)=>({
+    lines: [
+      `👀 요약: ${headLine} ${situation}`,
+      `🗣️ 수법(기억해야 할 중요한 단어): ① “${top3[0]}” ② “${top3[1]}” ③ “${top3[2]}”`,
+      `✔ 올바른 행동: ${action}`
+    ],
+    noticeTitle: baseNoticeTitle,
+    noticeBody: baseNoticeBody
+  });
+
+  if(has(/가족|자녀|아들|딸|엄마|아빠|부모|가족사칭/)){
+    return mk(
+      "가족(자녀/부모)인 척 하면서 ‘새 번호’로 연락이 와요. 그리고 갑자기 ‘급한 일’이 생겼다고 도와달라고 해요.",
+      [
+        "엄마(아빠) 나 폰 고장나서 번호 바뀌었어",
+        "지금 통화/영상통화는 안 돼… 카톡으로만 가능해",
+        "급해서 그런데 링크 눌러서 확인(인증)만 해줘 / 인증번호(OTP)만 알려줘"
+      ],
+      "일단 멈추고, **내가 원래 저장해둔 번호로 직접 전화(콜백)** 해서 진짜 가족인지 확인하세요. 링크(주소 URL)·인증번호(OTP)·송금 요구는 **무조건 거절**이 안전해요."
+    );
+  }
+
+  if(has(/청첩장|모바일\s*청첩장|초대장|모바일\s*초대장/)){
+    return mk(
+      "지인인 척 ‘모바일 청첩장/초대장’ 링크(주소 URL)가 와요. 눌러보게 만든 뒤 설치/권한/인증으로 넘어가게 해요.",
+      [
+        "모바일청첩장 왔어~ 링크로 봐줘!",
+        "모바일 전용이라 ‘뷰어/미리보기’ 설치해야 열려",
+        "오늘 안 보면 만료돼/확인 안 하면 안 열려"
+      ],
+      "링크(주소 URL)는 누르지 말고, **지인에게 기존 대화방/전화로 직접 확인(검증)** 하세요. ‘뷰어 설치’, ‘권한 허용’, ‘인증번호(OTP)’가 나오면 **즉시 중단**이 정답이에요."
+    );
+  }
+
+  if(has(/부고장|부고|장례식장|조문|부고\s*안내/)){
+    return mk(
+      "마음이 급해지는 ‘부고 소식’으로 클릭을 유도해요. 확인하려는 심리를 이용해서 링크(주소 URL) → 설치/권한으로 이어지게 만들 수 있어요.",
+      [
+        "삼가 알려드립니다. 부고장 확인 부탁드립니다",
+        "장례식장 위치/조문 안내가 링크에 있어요",
+        "모바일 전용이라 ‘안내장/뷰어’ 설치가 필요합니다"
+      ],
+      "감정이 급할수록 잠깐 멈추고, **가족/지인에게 전화로 사실 확인**부터 하세요. 링크(주소 URL) 클릭·앱 설치·권한 요청이 나오면 **바로 중단/차단**하세요."
+    );
+  }
+
+  if(has(/택배|배송|부재중|관세|통관|주소\s*확인|우체국|집배원|카드\s*배송/)){
+    return mk(
+      "택배/카드 배송을 미끼로 ‘부재중/주소 확인/본인확인’을 하게 만들어요. 급하게 클릭하게 한 뒤 가짜 화면이나 설치로 유도할 수 있어요.",
+      [
+        "부재중입니다. 주소 확인이 필요합니다",
+        "오늘 18시까지 미확인 시 반송 처리됩니다",
+        "본인확인/수령장소 확인: (짧은 링크/단축 URL)"
+      ],
+      "문자 속 링크(주소 URL)는 누르지 말고, **택배사/우체국/카드사 공식 앱·홈페이지에서 직접 조회**하세요. ‘앱 설치/권한(문자·알림·접근성)’이 나오면 **즉시 중단**이 안전해요."
+    );
+  }
+
+  if(has(/기관|금감원|국세청|법원|등기|관세청|과태료|미납|고지서|압류|가산금/)){
+    return mk(
+      "‘미납/과태료’ 같은 말로 겁을 주고, 고지서 확인 링크(주소 URL)를 누르게 만들어요. 이후 개인정보/인증/설치로 이어질 수 있어요.",
+      [
+        "미납입니다. 오늘까지 미조치 시 불이익/가산금 발생",
+        "고지서 확인: (단축링크)",
+        "납부 오류 시 상담원이 원격으로 도와드립니다"
+      ],
+      "겁주는 문구가 나와도 **일단 멈추고**, 링크 대신 **공식 홈페이지/앱에 내가 직접 접속**해서 조회하세요. ‘원격/앱 설치/인증번호(OTP)’ 요구가 나오면 **즉시 거절**하세요."
+    );
+  }
+
+  if(has(/대출|저금리|한도|신용|금리|수수료|환급|과납|갈아타기/)){
+    return mk(
+      "‘환급/저금리/대출 한도’ 같은 달콤한 말로 링크(주소 URL)를 누르게 하거나, 개인정보/인증을 입력하게 만들 수 있어요.",
+      [
+        "환급 대상입니다. 링크로 서류 확인하세요",
+        "저금리 전환 가능합니다. 오늘 마감입니다",
+        "본인확인을 위해 인증번호(OTP) 입력이 필요합니다"
+      ],
+      "링크(주소 URL)는 누르지 말고, **금융사 공식 앱/홈페이지에서 직접 확인**하세요. 개인정보·계좌·인증번호(OTP) 요구는 **바로 중단**이 정답이에요."
+    );
+  }
+
+  return mk(
+    "처음엔 그럴듯해 보여도, 사기(피싱)는 보통 ‘급하게 만들기’부터 시작해요.",
+    [
+      "지금 당장 해야 합니다(마감/제한/반송)",
+      "링크 눌러서 확인해 주세요(주소 URL)",
+      "인증번호(OTP)/개인정보/송금이 필요해요"
+    ],
+    "재촉 + 링크(주소 URL) + 인증번호(OTP) + 돈 이야기가 나오면 **일단 멈추고**, **공식 채널로 내가 직접 확인(검증)** 하세요."
+  );
+}
+
+function renderCaseDetail(caseId){
+  const c = getCASES().find(x=>x.id===caseId);
+  if(!c) return go("case_list",{},true);
+
+  const intro = buildEasyExplainForCase(c);
+
+  const introSummaryLineRaw = (intro?.lines||[]).find(l => /요약\s*:/i.test(String(l||""))) || "";
+  const introSummaryBodyRaw = String(introSummaryLineRaw).replace(/^.*?요약\s*:\s*/i, "").trim();
+  const autoSummaryText = introSummaryBodyRaw ? easyText(introSummaryBodyRaw) : easyText(c.info?.summary||"");
+
+  function formatIntroLineHtml(t){
+    const s = String(t||"");
+    const m1 = s.match(/^(👀\s*요약:)\s*(.*)$/);
+    if(m1) return `${escapeHtml(m1[1])}<br>${escapeHtml(m1[2])}`;
+    const m2 = s.match(/^(🗣️\s*수법[^:]*:)\s*(.*)$/);
+    if(m2) return `${escapeHtml(m2[1])}<br>${escapeHtml(m2[2])}`;
+    const m3 = s.match(/^(✔\s*올바른 행동:)\s*(.*)$/);
+    if(m3) return `${escapeHtml(m3[1])}<br>${escapeHtml(m3[2])}`;
+    const idx = s.indexOf(":");
+    if(idx > 0) return `${escapeHtml(s.slice(0, idx+1))}<br>${escapeHtml(s.slice(idx+1).trim())}`;
+    return escapeHtml(s);
+  }
+
+  main.innerHTML = `
+    <div class="card detailHead">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+        <div style="min-width:0;">
+          <h2>${escapeHtml(c.title)}</h2>
+        </div>
+        <div>${catChip(c.category)}</div>
+      </div>
+
+    <div class="card infoBlock" style="margin-top:12px;">
+      <div class="row">
+        <div class="k">주요피해대상</div>
+        <div class="v">
+          <ul class="listDots">
+            ${(c.info?.victims||[]).map(v=>`<li>${escapeHtml(v)}</li>`).join("")}
+          </ul>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="k">키워드</div>
+        <div class="v">
+          ${(c.info?.keywords||[]).map(k=>`<span class="kwWord">${escapeHtml(k)}</span>`).join("")}
+        </div>
+      </div>
+
+      <div class="row" style="display:none;">
+        <div class="k">요약</div>
+        <div class="v">${escapeHtml(autoSummaryText)}</div>
+      </div>
+    </div>
+
+      <div class="boxedSection introBox" style="margin-top:12px;">
+        <div style="font-weight:1000;letter-spacing:-.02em;">당황하지 마세요.</div>
+        <div style="margin-top:8px;line-height:1.65;color:rgba(31,36,48,.80);">
+          ${intro.lines.map(t=>`<div>• ${formatIntroLineHtml(t)}</div>`).join("")}
+        </div>
+      </div>
+
+      <div class="boxedSection compact introBox" style="margin-top:10px;">
+        <div style="font-weight:1000;">${escapeHtml(intro.noticeTitle)}</div>
+        <div style="margin-top:6px;color:rgba(31,36,48,.72);line-height:1.55;">
+          ${escapeHtml(intro.noticeBody)}
+        </div>
+      </div>
+
+      <div class="cta">
+        <button class="btn primary block" id="startExp">체험 하러 가기</button>
+        <button class="btn ghost block" id="goBack">뒤로</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("goBack").onclick = ()=> back();
+  document.getElementById("startExp").onclick = ()=> beginExperienceByCase(caseId);
+}
+
+/*** 푸시 ***/
+function renderPushGate(expId){
+  const exp = getSCENARIOS()[expId];
+  if(!exp || exp.type!=="messenger") return go("case_list",{},true);
+
+  const kind = exp.ui === "kakao" ? "카톡" : (exp.ui==="sms" ? "문자메시지" : "메시지");
+  const body = (exp.notify && Object.prototype.hasOwnProperty.call(exp.notify, "body")) ? (exp.notify.body ?? "") : `${kind} 알림이 도착했어요.`;
+
+  main.innerHTML = `
+    <div class="pushGate">
+      <div class="pushTop">
+        <div class="pushClock">${escapeHtml(nowClock())}</div>
+        <div class="pushDate">${escapeHtml(nowDateLabel())}</div>
+
+        <div class="pushCards">
+          <div class="pushCard" id="pushCard">
+            <div class="pushBodyOnly">${escapeHtml(body)}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("pushCard").onclick = ()=>{
+    clearStickyNotifyTimer();
+    hideBanner();
+    state.pendingExp = null;
+    go("exp_messenger",{ expId }, false);
+  };
+}
+
+/*** 메신저와 카톡 체험 ***/
+function renderMessengerExp(expId){
+  const exp = getSCENARIOS()[expId];
+  if(!exp || exp.type!=="messenger") return go("case_list",{},true);
+
+  clearStickyNotifyTimer();
+  hideBanner();
+
+  if(state.run) state.run.abort();
+  const run = makeRun();
+  state.run = run;
+
+  const session = startSession(expId);
+  let stepIndex = 0;
+
+  const qTotal = (exp.steps||[]).filter(s=>s.type==="q").length;
+  let qIdx = 0;
+
+  const isKakao = exp.ui === "kakao";
+  const wrapperClass = isKakao ? "kakao" : "sms";
+
+  const headerTitle = exp.header?.title || "대화";
+  const headerSub = exp.header?.sub || "";
+  const initial = (headerTitle || "?").slice(0,1);
+
+  main.innerHTML = `
+    <div class="expWrap ${wrapperClass}">
+      <div class="chatHeader">
+        <div class="backBtn" id="simBack" title="뒤로" aria-label="뒤로">←</div>
+
+        <div class="profile">
+          <div class="avatar">
+            ${escapeHtml(initial)}
+            <div class="statusDot"></div>
+          </div>
+          <div class="pbox">
+            <p class="pname">${escapeHtml(headerTitle)}</p>
+            <p class="psub">${escapeHtml(headerSub)}</p>
+          </div>
+        </div>
+
+        <div class="hdrIcons">
+          <div class="hico" id="icoSearch" title="검색">⌕</div>
+          <div class="hico" id="icoHint" title="힌트">i</div>
+        </div>
+      </div>
+
+      <div class="chatArea ${isKakao?'kakaoBg':''}" id="chatArea"></div>
+
+      <div class="chatFooter ${isKakao?'kakaoFooter':'smsFooter'}">
+        <div class="chatInputRow">
+          <div class="chatIcon">＋</div>
+          <input class="chatField" placeholder="" disabled />
+          <div class="chatIcon">☺</div>
+          <button class="sendBtn" type="button" disabled>전송</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const chatArea = document.getElementById("chatArea");
+  document.getElementById("simBack").onclick = ()=> backToCaseList();
+  document.getElementById("icoSearch").onclick = ()=> showBanner("안내", "검색버튼은 학습용입니다.", false);
+  document.getElementById("icoHint").onclick = ()=> showBanner("힌트", easyText("급함/링크/인증/송금 요구는 ‘멈춤’ 신호예요."), false);
+
+  chatArea.addEventListener("click",(e)=>{
+    const btn = e.target.closest(".linkBtn");
+    if(!btn) return;
+    showBanner("학습 안내", easyText("외부 링크는 열지 말고, 공식 앱/홈페이지에서 확인하세요."), false);
+    e.preventDefault(); e.stopPropagation();
+  });
+
+  function appendMsg(from, text, opts={}){
+    if(run.aborted) return;
+
+    const row = document.createElement("div");
+    row.className = "rowMsg " + (from==="me" ? "me" : "other");
+
+    const stack = document.createElement("div");
+    stack.className = "stack " + (from==="me" ? "me" : "other");
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble " + (from==="me" ? "me" : "other") + (opts.pop ? " pop" : "");
+    bubble.innerHTML = makeClickableText(text);
+
+    const metaRow = document.createElement("div");
+    metaRow.className = "metaRow " + (from==="me" ? "me" : "other");
+
+    if(from==="me" && isKakao){
+      const read = document.createElement("span");
+      read.className = "readCount";
+      read.textContent = "1";
+      metaRow.appendChild(read);
+      run.setTimeout(()=> read.classList.add("vanish"), 1100);
+      run.setTimeout(()=> { if(read.parentNode) read.parentNode.removeChild(read); }, 1450);
+    }
+
+    const tm = document.createElement("span");
+    tm.textContent = nowTime();
+    metaRow.appendChild(tm);
+
+    stack.appendChild(bubble);
+    stack.appendChild(metaRow);
+
+    row.appendChild(stack);
+    chatArea.appendChild(row);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  async function playAfterMessages(afterPayload){
+    const arr = normalizeAfterPayload(afterPayload);
+    for(const m of arr){
+      const delay = Number.isFinite(Number(m.delayMs)) ? Number(m.delayMs) : calcReadDelay(m.text);
+      await new Promise((r)=> run.setTimeout(r, delay));
+      appendMsg(m.from==="me" ? "me" : "other", m.text, { pop:true });
+    }
+  }
+
+  function endExp(){
+    if(run.aborted) return;
+    state.analytics.sessions.push(session);
+    go("result",{ expId }, true);
+  }
+
+  async function runNext(){
+    if(run.aborted) return;
+
+    const steps = (exp.steps||[]);
+    if(stepIndex >= steps.length) return endExp();
+
+    const step = steps[stepIndex];
+
+    if(step.type==="msg"){
+      const delay = (stepIndex === 0) ? 0 : MESSAGE_INTERVAL_MS;
+      run.setTimeout(()=>{
+        appendMsg(step.from==="me" ? "me" : "other", step.text, { pop:true });
+        stepIndex++;
+        runNext();
+      }, delay);
+      return;
+    }
+
+    if(step.type==="q"){
+      const lastText = (steps?.[stepIndex-1]?.text) || "";
+      const grace = calcReadDelay(lastText);
+
+      run.setTimeout(async ()=>{
+        const res = await showQuiz(step, run, { idx: qIdx + 1, total: qTotal });
+        if(!res || run.aborted) return;
+
+        qIdx++;
+
+        const vector = res.choice?.vector || {};
+        session.picks.push({
+          q: step.prompt || "",
+          choiceText: res.choice?.text || "",
+          good: res.good,
+          vector,
+          delta: Number(res.choice?.score||0),
+          explain: res.choice?.why || res.choice?.feedback || ""
+        });
+        applyVectorToTotals(vector);
+
+        const reply = res.choice?.reply || res.choice?.chat || toNaturalReply(res.choice?.text);
+        appendMsg("me", reply, { pop:true });
+
+        const branch =
+          res.choice?.after ||
+          (res.good ? step.afterGood : step.afterBad) ||
+          (step.after && (res.good ? step.after.good : step.after.bad)) ||
+          defaultOtherReaction(res.good, step);
+
+        await playAfterMessages(branch);
+
+        stepIndex++;
+        runNext();
+      }, grace);
+
+      return;
+    }
+
+    stepIndex++;
+    runNext();
+  }
+
+  runNext();
+}
+
+/*** 전화 벨소리 및 수신중 음성 ***/
+let ringTimer = null;
+let ringCtx = null;
+let ringAudio = null;
+let callVoiceAudio = null;
+
+function startGalaxyLikeRingtone(run){
+  if(SOUND_RINGTONE_URL && String(SOUND_RINGTONE_URL).trim()){
+    ringAudio = playUrlAudio(SOUND_RINGTONE_URL, {loop:true, volume:1}, run);
+    return;
+  }
+  try{
+    ringCtx = new (window.AudioContext || window.webkitAudioContext)();
+    run?.audioCtxs?.add(ringCtx);
+    const ctx = ringCtx;
+
+    const burst = ()=>{
+      const now = ctx.currentTime;
+      const o1 = ctx.createOscillator();
+      const o2 = ctx.createOscillator();
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      const g = ctx.createGain();
+
+      o1.type="sine"; o2.type="sine";
+      o1.frequency.setValueAtTime(659.25, now);
+      o2.frequency.setValueAtTime(880.00, now);
+
+      lfo.type="sine";
+      lfo.frequency.setValueAtTime(6.0, now);
+      lfoGain.gain.setValueAtTime(7.0, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(o1.frequency);
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.14, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+
+      o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+
+      o1.start(now); o2.start(now + 0.03); lfo.start(now);
+      o1.stop(now + 0.60); o2.stop(now + 0.60); lfo.stop(now + 0.60);
+    };
+
+    burst();
+    clearInterval(ringTimer);
+    ringTimer = setInterval(()=>{ if(run?.aborted) return; burst(); }, 1200);
+  }catch(e){}
+}
+function stopRingtone(){
+  clearInterval(ringTimer);
+  ringTimer = null;
+  try{ if(ringAudio){ ringAudio.pause(); ringAudio.currentTime=0; ringAudio=null; } }catch(e){}
+  try{ if(ringCtx){ ringCtx.close(); ringCtx=null; } }catch(e){}
+}
+
+function renderCallExp(expId){
+  const exp = getSCENARIOS()[expId];
+  if(!exp || exp.type!=="call") return go("case_list",{},true);
+
+  if(state.run) state.run.abort();
+  const run = makeRun();
+  state.run = run;
+
+  const session = startSession(expId);
+
+  const callerName =
+    (CALLER_NAME_OVERRIDE && CALLER_NAME_OVERRIDE.trim())
+      ? CALLER_NAME_OVERRIDE.trim()
+      : (exp.incoming?.name || "발신자");
+
+  const callerNumber =
+    (CALLER_NUMBER_OVERRIDE && CALLER_NUMBER_OVERRIDE.trim())
+      ? CALLER_NUMBER_OVERRIDE.trim()
+      : (exp.incoming?.number || "010-0000-0000");
+
+  main.innerHTML = `
+    <div class="callIncoming">
+      <div class="callTopInfo">
+        <p class="name">${escapeHtml(callerName)}</p>
+        <p class="num">${escapeHtml(callerNumber)}</p>
+        <div class="callHint"></div>
+      </div>
+
+      <div class="callActions">
+        <button class="callBtn callReject" id="rejectCall">거절</button>
+        <button class="callBtn callAccept" id="acceptCall">받기</button>
+      </div>
+    </div>
+  `;
+
+  startGalaxyLikeRingtone(run);
+
+  document.getElementById("rejectCall").onclick = ()=>{
+    stopRingtone();
+    backToCaseList();
+  };
+
+  document.getElementById("acceptCall").onclick = ()=>{
+    stopRingtone();
+
+    main.innerHTML = `
+      <div class="callInPre">
+        <div class="who">실제 보이스피싱 범죄 용의자 목소리 수신중...</div>
+        <div class="timer" id="callTimer">00:01</div>
+        <div class="wave" aria-hidden="true">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+      </div>
+    `;
+
+    const voiceUrl = (exp && exp.voiceUrl && String(exp.voiceUrl).trim())
+      ? exp.voiceUrl
+      : SOUND_CALL_VOICE_URL;
+
+    if (voiceUrl && String(voiceUrl).trim()) {
+      callVoiceAudio = playUrlAudio(voiceUrl, { loop: false, volume: 1 }, run);
+    }
+
+    const timerEl = document.getElementById("callTimer");
+    let sec = 1;
+    run.setInterval(()=>{
+      sec++;
+      if(timerEl) timerEl.textContent = "00:" + String(sec).padStart(2,"0");
+    }, 1000);
+
+    run.setTimeout(()=>{
+      try{ if(callVoiceAudio){ callVoiceAudio.pause(); callVoiceAudio.currentTime=0; callVoiceAudio=null; } }catch(e){}
+      startCallChat();
+    }, 13500);
+  };
+
+  function startCallChat(){
+    if(run.aborted) return;
+
+    let stepIndex = 0;
+
+    const qTotal = (exp.steps||[]).filter(s=>s.type==="q").length;
+    let qIdx = 0;
+
+    main.innerHTML = `
+      <div class="expWrap sms">
+        <div class="chatHeader">
+          <div class="backBtn" id="callBack" aria-label="뒤로">←</div>
+          <div class="profile">
+            <div class="avatar">📞</div>
+            <div class="pbox">
+              <p class="pname">${escapeHtml(callerName)}</p>
+              <p class="psub">${escapeHtml(callerNumber)}</p>
+            </div>
+          </div>
+          <div class="hdrIcons">
+            <div class="hico" id="callHint" title="힌트">i</div>
+          </div>
+        </div>
+        <div class="chatArea" id="callArea"></div>
+      </div>
+    `;
+
+    const callArea = document.getElementById("callArea");
+    document.getElementById("callBack").onclick = ()=> backToCaseList();
+    document.getElementById("callHint").onclick = ()=> showBanner("힌트", easyText("전화에서 ‘금전/인증/압박’이 나오면 끊고 공식 기관에 확인하세요."), false);
+
+    function appendLine(from, text, opts={}){
+      if(run.aborted) return;
+
+      const row = document.createElement("div");
+      row.className = "rowMsg " + (from==="me" ? "me" : "other");
+
+      const stack = document.createElement("div");
+      stack.className = "stack " + (from==="me" ? "me" : "other");
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble " + (from==="me" ? "me" : "other") + (opts.pop?" pop":"");
+      bubble.textContent = text;
+
+      const metaRow = document.createElement("div");
+      metaRow.className = "metaRow " + (from==="me" ? "me" : "other");
+      const tm = document.createElement("span");
+      tm.textContent = nowTime();
+      metaRow.appendChild(tm);
+
+      stack.appendChild(bubble);
+      stack.appendChild(metaRow);
+
+      row.appendChild(stack);
+      callArea.appendChild(row);
+      callArea.scrollTop = callArea.scrollHeight;
+    }
+
+    async function playAfterLines(afterPayload){
+      const arr = normalizeAfterPayload(afterPayload);
+      for(const m of arr){
+        const delay = Number.isFinite(Number(m.delayMs)) ? Number(m.delayMs) : calcReadDelay(m.text);
+        await new Promise((r)=> run.setTimeout(r, delay));
+        appendLine(m.from==="me" ? "me" : "other", m.text, { pop:true });
+      }
+    }
+
+    function endExp(){
+      if(run.aborted) return;
+      state.analytics.sessions.push(session);
+      go("result",{ expId }, true);
+    }
+
+    async function runNext(){
+      if(run.aborted) return;
+
+      const steps = (exp.steps||[]);
+      if(stepIndex >= steps.length) return endExp();
+
+      const step = steps[stepIndex];
+
+      if(step.type==="line"){
+        const delay = (stepIndex === 0) ? 0 : MESSAGE_INTERVAL_MS;
+        run.setTimeout(()=>{
+          appendLine(step.from==="me" ? "me" : "other", step.text, { pop:true });
+          stepIndex++;
+          runNext();
+        }, delay);
+        return;
+      }
+
+      if(step.type==="q"){
+        const lastText = (steps?.[stepIndex-1]?.text) || "";
+        const grace = calcReadDelay(lastText);
+
+        run.setTimeout(async ()=>{
+          const res = await showQuiz(step, run, { idx: qIdx + 1, total: qTotal });
+          if(!res || run.aborted) return;
+
+          qIdx++;
+
+          const vector = res.choice?.vector || {};
+          session.picks.push({
+            q: step.prompt || "",
+            choiceText: res.choice?.text || "",
+            good: res.good,
+            vector,
+            delta: Number(res.choice?.score||0),
+            explain: res.choice?.why || res.choice?.feedback || ""
+          });
+          applyVectorToTotals(vector);
+
+          const reply = res.choice?.reply || res.choice?.chat || toNaturalReply(res.choice?.text);
+          appendLine("me", reply, { pop:true });
+
+          const branch =
+            res.choice?.after ||
+            (res.good ? step.afterGood : step.afterBad) ||
+            (step.after && (res.good ? step.after.good : step.after.bad)) ||
+            defaultOtherReaction(res.good, step);
+
+          await playAfterLines(branch);
+
+          stepIndex++;
+          runNext();
+        }, grace);
+        return;
+      }
+
+      stepIndex++;
+      runNext();
+    }
+
+    runNext();
+  }
+}
+
+/*** 피싱 범죄예방수칙 ***/
+function renderReport(){
+  const slides = [
+    { t:"1) 멈추기", b: easyText("‘지금 당장’, ‘비밀’, ‘대신 결제’, ‘인증번호 알려줘’가 나오면 일단 멈추세요.") },
+    { t:"2) 공식 경로 확인", b: easyText("링크로 들어가지 말고, 앱/웹을 직접 열거나 대표번호·기존 저장번호로 콜백해 확인하세요.") },
+    { t:"3) 기록·차단·신고", b: easyText("대화 캡처·발신번호·계좌·링크를 확보한 뒤 차단하고 신고하면 피해 확산을 막을 수 있어요.") }
+  ];
+
+  main.innerHTML = `
+    <div class="reportWrap">
+      <div class="card" style="padding:16px;">
+        <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(16px + var(--fontUp));">피싱 범죄예방수칙</div>
+        <div style="margin-top:8px;color:var(--muted);font-size:calc(13px + var(--fontUp));line-height:1.55;">
+          3가지만 기억하세요</div>
+      </div>
+
+      <div style="height:12px;"></div>
+
+      <div class="slider card" style="padding:0;overflow:hidden;">
+        <div class="slideTrack" id="track">
+          ${slides.map(s=>`
+            <div class="slide">
+              <div class="card" style="padding:16px;">
+                <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(16px + var(--fontUp));">${escapeHtml(s.t)}</div>
+                <div style="margin-top:8px;color:rgba(31,36,48,.78);font-size:calc(13px + var(--fontUp));line-height:1.6;">
+                  ${escapeHtml(s.b)}
+                </div>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="dots" id="dots"></div>
+
+      <div class="cta" style="margin-top:12px;">
+        <button class="btn primary block" id="goExpFromReport">체험으로 가기</button>
+      </div>
+    </div>
+  `;
+
+  const track = document.getElementById("track");
+  const dots = document.getElementById("dots");
+  let idx = 0;
+
+  function renderDots(){
+    dots.innerHTML = slides.map((_,i)=>`<span class="dot ${i===idx?'on':''}"></span>`).join("");
+  }
+  function setIdx(i){
+    idx = Math.max(0, Math.min(slides.length-1, i));
+    const w = Math.min(window.innerWidth - 24, 560);
+    track.style.transform = `translateX(${-idx * w}px)`;
+    renderDots();
+  }
+
+  let startX = null;
+  track.parentElement.addEventListener("touchstart",(e)=>{ startX = e.touches[0].clientX; },{passive:true});
+  track.parentElement.addEventListener("touchend",(e)=>{
+    if(startX==null) return;
+    const endX = e.changedTouches[0].clientX;
+    const dx = endX - startX;
+    if(dx < -40) setIdx(idx+1);
+    if(dx > 40) setIdx(idx-1);
+    startX = null;
+  },{passive:true});
+
+  window.addEventListener("resize", ()=> setIdx(idx));
+  renderDots();
+  setIdx(0);
+
+  document.getElementById("goExpFromReport").onclick = ()=> go("case_list",{},true);
+}
+
+/*** 결과 화면 ***/
+function scoreToType(avg){
+  if(avg >= 85) return { type:"강력 방어형", msg:"대부분의 위험 신호를 잘 피하고 있어요." };
+  if(avg >= 70) return { type:"안정 방어형", msg:"기본은 탄탄해요. 다만 몇 가지 습관을 더 잡으면 완벽해요." };
+  if(avg >= 55) return { type:"주의 방어형", msg:"상황에 따라 실수할 수 있어요. ‘멈춤→공식확인’을 더 습관화하세요." };
+  return { type:"고위험 방어형", msg:"위험 신호에 흔들릴 수 있어요. 반드시 ‘검증’부터 하도록 루틴을 만들어요." };
+}
+function barColor(k){
+  if(k==="verify") return "var(--c-verify)";
+  if(k==="link") return "var(--c-link)";
+  if(k==="otp") return "var(--c-otp)";
+  if(k==="urgency") return "var(--c-urgency)";
+  if(k==="money") return "var(--c-money)";
+  if(k==="context") return "var(--c-context)";
+  return "var(--primary)";
+}
+function badgeStyleByType(t){
+  if(t==="강력 방어형") return { bg:"rgba(43,196,138,.16)", bd:"rgba(43,196,138,.24)", fg:"#1D9A6C" };
+  if(t==="안정 방어형") return { bg:"rgba(47,140,255,.16)", bd:"rgba(47,140,255,.22)", fg:"#2D70C9" };
+  if(t==="주의 방어형") return { bg:"rgba(245,158,11,.18)", bd:"rgba(245,158,11,.26)", fg:"#B86B1D" };
+  if(t==="고위험 방어형") return { bg:"rgba(255,107,107,.16)", bd:"rgba(255,107,107,.24)", fg:"#D45050" };
+}
+
+function renderResult({ expId }){
+  const exp = getSCENARIOS()[expId] || {};
+  const { overall, dims } = calcScoresFromSession(expId);
+  const avg = overall;
+
+  try{
+    localStorage.setItem(LS_LAST_SCORE, String(avg));
+    localStorage.setItem(LS_LAST_AT, String(Date.now()));
+    localStorage.removeItem(LS_SHARED_VIEW);
+  }catch(e){}
+
+  const typeInfo = scoreToType(avg);
+  const bs = badgeStyleByType(typeInfo.type);
+
+  const scoredDims = DIMENSIONS.filter(d => Number.isFinite(dims[d.key]));
+  const strongList = scoredDims
+    .filter(d => Number(dims[d.key]) >= 70)
+    .sort((a,b)=> (Number(dims[b.key]) - Number(dims[a.key])));
+  const weakList = scoredDims
+    .filter(d => Number(dims[d.key]) < 70)
+    .sort((a,b)=> (Number(dims[a.key]) - Number(dims[b.key])));
+
+  const hasWeak = weakList.length > 0;
+  const hasStrong = strongList.length > 0;
+
+  const keyPoints = Array.isArray(exp.keyPoints) ? exp.keyPoints : [];
+  const oneLiner = exp.oneLiner || "멈추고(Stop) 공식 경로로 확인(Check) 후 행동(Action).";
+
+  const ses = [...state.analytics.sessions].reverse().find(s => s.expId === expId);
+  const picks = ses?.picks || [];
+  const wrongPicks = picks.filter(p=>!p.good);
+  const rightPicks = picks.filter(p=>p.good);
+
+  try{
+    if(ses){
+      localStorage.setItem(LS_LAST_EXP, String(expId));
+      localStorage.setItem(LS_LAST_SESSION, JSON.stringify(ses));
+    }
+  }catch(e){}
+
+  function pickDims(p){
+    const keys = DIMENSIONS.filter(d => Number(p.vector?.[d.key]||0) !== 0).map(d=>d.label);
+    return keys.length ? keys.join(", ") : "기타";
+  }
+
+  function scoreRangeInfo(n){
+    const v = Number(n||0);
+    if(v >= 85) return { label:"양호", range:"85 ~ 100", color:"#1D9A6C" };
+    if(v >= 70) return { label:"보통", range:"70 ~ 84", color:"#2D70C9" };
+    if(v >= 55) return { label:"주의", range:"55 ~ 69", color:"#B86B1D" };
+    return { label:"취약", range:"0 ~ 54", color:"#D45050" };
+  }
+  const rinfo = scoreRangeInfo(avg);
+
+  main.innerHTML = `
+  <div class="resultWrap">
+
+    <div class="card" style="padding:16px;">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+        <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(16px + var(--fontUp));">나의 종합 안전지수</div>
+        <div style="font-size:calc(12.5px + var(--fontUp));font-weight:950;color:rgba(31,36,48,.72);">[점수가 높을수록 “강점”]</div>
+      </div>
+
+      <div class="ringWrap">
+        <div class="ringSvgWrap" aria-label="안전지수 원형 그래프">
+          <svg width="160" height="160" viewBox="0 0 160 160">
+            <defs>
+              <linearGradient id="ringGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="160">
+                <stop offset="0%" stop-color="#2F8CFF"/>
+                <stop offset="25%" stop-color="#12B981"/>
+                <stop offset="50%" stop-color="#F59E0B"/>
+                <stop offset="75%" stop-color="#FB7185"/>
+                <stop offset="100%" stop-color="#6A2BD1"/>
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="60" fill="none" stroke="rgba(31,36,48,.10)" stroke-width="16" />
+            <circle id="ringProg" cx="80" cy="80" r="60" fill="none" stroke="url(#ringGrad)"
+              stroke-width="16" stroke-linecap="round" transform="rotate(-90 80 80)" stroke-dasharray="0 999" />
+          </svg>
+          <div class="ringCenter">
+            <div class="n">${avg}</div>
+          </div>
+        </div>
+
+        <div class="badgeType" style="background:${bs.bg}; border-color:${bs.bd}; color:${bs.fg};">${escapeHtml(typeInfo.type)}</div>
+        <div style="color:rgba(31,36,48,.72);font-size:calc(13px + var(--fontUp));line-height:1.55;text-align:center;">
+          ${escapeHtml(easyText(typeInfo.msg))}
+        </div>
+      </div>
+
+      <div class="cta" style="margin-top:12px;">
+        <button class="btn primary" id="retryBtn" style="flex:1;">다시 체험</button>
+        <button class="btn ghost" id="goCasesBtn" style="flex:1;">사례로</button>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-top:12px;">
+      <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(15px + var(--fontUp));">점수 안내표</div>
+      <div class="scoreTable" style="margin-top:10px;border:1px solid rgba(0,0,0,.08); border-radius:14px; overflow:hidden;">
+        <div style="display:grid;grid-template-columns:1fr 1fr; background:rgba(31,36,48,.03); font-weight:1000;">
+          <div style="padding:10px 12px;">구간</div>
+          <div style="padding:10px 12px;">등급</div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;">
+          <div style="padding:10px 12px;${rinfo.label==='양호'?'background:rgba(43,196,138,.10);':''}">85 ~ 100</div>
+          <div style="padding:10px 12px;color:#1D9A6C;font-weight:1000;${rinfo.label==='양호'?'background:rgba(43,196,138,.10);':''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span>양호</span>
+              ${rinfo.label==='양호' ? `<span style="font-size:calc(12px + var(--fontUp));font-weight:1000;color:rgba(31,36,48,.55);">현재 내 구간</span>` : ``}
+            </div>
+          </div>
+
+          <div style="padding:10px 12px;${rinfo.label==='보통'?'background:rgba(47,140,255,.10);':''}">70 ~ 84</div>
+          <div style="padding:10px 12px;color:#2D70C9;font-weight:1000;${rinfo.label==='보통'?'background:rgba(47,140,255,.10);':''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span>보통</span>
+              ${rinfo.label==='보통' ? `<span style="font-size:calc(12px + var(--fontUp));font-weight:1000;color:rgba(31,36,48,.55);">현재 내 구간</span>` : ``}
+            </div>
+          </div>
+
+          <div style="padding:10px 12px;${rinfo.label==='주의'?'background:rgba(245,158,11,.12);':''}">55 ~ 69</div>
+          <div style="padding:10px 12px;color:#B86B1D;font-weight:1000;${rinfo.label==='주의'?'background:rgba(245,158,11,.12);':''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span>주의</span>
+              ${rinfo.label==='주의' ? `<span style="font-size:calc(12px + var(--fontUp));font-weight:1000;color:rgba(31,36,48,.55);">현재 내 구간</span>` : ``}
+            </div>
+          </div>
+
+          <div style="padding:10px 12px;${rinfo.label==='취약'?'background:rgba(255,107,107,.10);':''}">0 ~ 54</div>
+          <div style="padding:10px 12px;color:#D45050;font-weight:1000;${rinfo.label==='취약'?'background:rgba(255,107,107,.10);':''}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+              <span>취약</span>
+              ${rinfo.label==='취약' ? `<span style="font-size:calc(12px + var(--fontUp));font-weight:1000;color:rgba(31,36,48,.55);">현재 내 구간</span>` : ``}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-top:12px;">
+      <div style="font-weight:1000;letter-spacing:-.02em;font-size:calc(15px + var(--fontUp));">세부 취약 / 강점 분석</div>
+      <div style="margin-top:6px;color:rgba(31,36,48,.70);font-size:calc(13px + var(--fontUp));line-height:1.5;">
+        <b>100</b>에 가까울수록 강점, 낮을수록 해당 영역이 취약할 수 있어요.
+      </div>
+
+      <div class="bars">
+        ${DIMENSIONS.map(d=>{
+          const raw = dims[d.key];
+          const v = Number.isFinite(raw) ? raw : 0;
+          const label = Number.isFinite(raw) ? String(raw) : "—";
+          return `
+          <div class="barRow">
+            <div class="k">${escapeHtml(d.label)}</div>
+            <div class="barTrack">
+              <div class="barFill" style="--v:${v}; --bar-color:${barColor(d.key)};"></div>
+            </div>
+            <div class="v">${label}</div>
+          </div>`;
+        }).join("")}
+      </div>
+
+      <div class="plainList">
+        <div class="ttl">취약 포인트(개선 우선순위)</div>
+        ${
+          hasWeak
+            ? weakList.map(w=>`<div>• <b>${escapeHtml(w.label)}</b> (${Number.isFinite(dims[w.key])?dims[w.key]:"—"}점) — ${escapeHtml(easyText(w.tip))}</div>`).join("")
+            : `<div>• 취약 포인트가 없습니다 👍</div>`
+        }
+      </div>
+
+      <div class="plainList">
+        <div class="ttl">강점 포인트(유지하면 좋은 습관)</div>
+        ${
+          hasStrong
+            ? strongList.map(s=>`<div>• <b>${escapeHtml(s.label)}</b> (${Number.isFinite(dims[s.key])?dims[s.key]:"—"}점) — ${escapeHtml(easyText(s.tip))}</div>`).join("")
+            : `<div>• 강점 포인트가 없습니다.</div>`
+        }
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px;margin-top:12px;">
+      <div class="boxedSection">
+        <div class="plainList" style="margin-top:0;">
+          <div class="ttl">내가 취약했던 문항(틀린 문제)</div>
+          ${wrongPicks.length ? wrongPicks.map(p=>`
+            <div style="margin-top:8px;">
+              • <b>${escapeHtml(easyText(p.q))}</b><br>
+              <span style="color:rgba(31,36,48,.75);">관련 영역: ${escapeHtml((()=>{ const keys = DIMENSIONS.filter(d => Number(p.vector?.[d.key]||0) !== 0).map(d=>d.label); return keys.length ? keys.join(", ") : "기타"; })())}</span><br>
+              <span style="color:#D45050;font-weight:900;">왜 취약?</span> ${escapeHtml(easyText(p.explain || "설명 없음"))}
+            </div>
+          `).join("") : `<div>• 틀린 문항이 없습니다 👍</div>`}
+        </div>
+      </div>
+
+      <div class="boxedSection">
+        <div class="plainList" style="margin-top:0;">
+          <div class="ttl">내 강점 문항(맞힌 문제)</div>
+          ${rightPicks.length ? rightPicks.map(p=>`
+            <div style="margin-top:8px;">
+              • <b>${escapeHtml(easyText(p.q))}</b><br>
+              <span style="color:rgba(31,36,48,.75);">관련 영역: ${escapeHtml((()=>{ const keys = DIMENSIONS.filter(d => Number(p.vector?.[d.key]||0) !== 0).map(d=>d.label); return keys.length ? keys.join(", ") : "기타"; })())}</span><br>
+              <span style="color:#1D9A6C;font-weight:900;">왜 강점?</span> ${escapeHtml(easyText(p.explain || "설명 없음"))}
+            </div>
+          `).join("") : `<div>• 맞힌 문항이 없습니다.</div>`}
+        </div>
+      </div>
+
+      <div class="plainList">
+        <div class="ttl">핵심 체크 포인트(이번 시나리오 유형)</div>
+        ${keyPoints.length ? keyPoints.map(p=>`<span class="pill">${escapeHtml(easyText(p))}</span>`).join("") : `<div>• ${escapeHtml(easyText("멈춤 → 공식 경로 확인 → 기록/차단/신고"))}</div>`}
+      </div>
+
+      <div class="plainList">
+        <div class="ttl">한줄 요약</div>
+        <div>${escapeHtml(easyText(oneLiner))}</div>
+      </div>
+
+      <div class="cta" style="margin-top:12px;">
+        <button class="btn ghost block" id="shareFromResult">결과 공유하기</button>
+      </div>
+    </div>
+  </div>
+  `;
+
+  const circle = document.getElementById("ringProg");
+  const r = 60;
+  const c = 2 * Math.PI * r;
+  const prog = Math.max(0, Math.min(100, avg)) / 100;
+  circle.setAttribute("stroke-dasharray", `${(c*prog).toFixed(2)} ${(c*(1-prog)).toFixed(2)}`);
+
+  document.getElementById("retryBtn").onclick = ()=>{
+    resetTotals();
+
+    if(exp?.type === "messenger"){
+      state.pendingExp = { expId, type:"messenger" };
+
+      loudNotify(state.run);
+      showBanner("알림", "메시지가 도착했습니다.", false);
+
+      clearStickyNotifyTimer();
+      stickyNotifyTimer = setTimeout(()=>{
+        loudNotify(state.run);
+        showBanner("알림", "아래 알림을 눌러 내용을 확인하세요.", true);
+      }, 2000);
+
+      go("push_gate", { expId }, true);
+      return;
+    }
+
+    if(exp?.type === "call"){
+      go("exp_call", { expId }, true);
+      return;
+    }
+
+    go("case_list", {}, true);
+  };
+
+  document.getElementById("goCasesBtn").onclick = ()=> go("case_list",{},true);
+  document.getElementById("shareFromResult").onclick = ()=> shareApp(`내 피싱 예방 안전지수는 ${avg}점(${typeInfo.type})이야, 같이 체험해봐요!`);
+}
+
+/*** 최초 진입 ***/
+go("home", {}, true);
+
+/* === 카테고리와 사례와 시나리오 === */
+window.DATA_CATEGORIES = {
+  kakao:   { label:"카톡 사칭",   chip:"purple" },
+  sms:     { label:"문자 사기", chip:"orange" },
+  call:    { label:"보이스피싱",   chip:"red" },
+  job:     { label:"취업 사기",   chip:"green" },
+  romance: { label:"카톡 사칭",   chip:"purple" },
+  freeze:  { label:"카톡 사칭",   chip:"purple" },
+};
+
+/* 대화 속도 */
+window.DIALOG_FLOW_SPEED_MS = 3500;
+
+window.CASES = [
+  { id:"case_family", title:"가족 사칭 사기", subtitle:"새 번호 · 통화/영상통화 회피 · ‘급해’ 분위기 · 링크/인증 요구", category:"kakao", experienceId:"exp_m_family",
+    info:{ victims:["부모님/보호자"], keywords:["새 번호,","통화 안 됨,","급해,","링크,","OTP,"], summary:"자녀(가족)인 척하면서 ‘급한 일’ 분위기를 만들고, 링크(주소 URL) 클릭이나 인증번호(OTP)로 결제/승인을 시키려는 사기(피싱)입니다." } },
+
+  { id:"case_post_card_call", title:"카드 배송 사칭 사기", subtitle:"우체국/카드배송센터 사칭 · 본인확인/주소 확인 빌미 · 링크/인증/앱 설치 유도", category:"call", experienceId:"exp_c_post_card",
+    info:{ victims:["전 연령(카드 발급/재발급 경험자)"], keywords:["우체국,","카드 배송,","본인확인,","주소확인,","문자 링크,","OTP,","앱 설치,"], summary:"우체국/카드배송센터를 사칭해 ‘카드 배송을 위해 확인이 필요하다’며 개인정보·인증번호(OTP)·링크 클릭/앱 설치를 유도하는 전화 사기(보이스피싱)입니다." } },
+
+  { id:"case_cambodia_job", title:"해외 취업 사기", subtitle:"고수익 미끼 · 여권/신분증 요구 · 선입금/항공·교육비 · 고립/감금 위험", category:"job", experienceId:"exp_m_cambodia_job",
+    info:{ victims:["구직자"], keywords:["해외취업,","고수익,","여권,","신분증,","선입금,","보증금,","항공권,"], summary:"‘해외 고수익’으로 끌어들인 뒤 여권/신분증 사진과 선입금(보증금·항공·교육비)을 요구하고, 현지에서 연락 차단·고립 등으로 더 큰 피해로 이어질 수 있는 취업 사기(피싱)입니다." } },
+
+  { id:"case_noshow", title:"노쇼 사기", subtitle:"단체예약로 믿게 함 → 대리구매/선결제 유도", category:"call", experienceId:"exp_c_noshow",
+    info:{ victims:["자영업자/소상공인"], keywords:["단체예약,","공문,","대리구매,","선결제,"], summary:"큰 예약으로 믿게 만든 다음, ‘대신 결제해달라’며 내 돈이 나가게 하는 전화 사기(보이스피싱)입니다." } },
+
+  { id:"case_noshow_dup", title:"대리구매 사기", subtitle:"(추가) 단체예약로 믿게 함 → 대리구매/선결제 유도", category:"call", experienceId:"exp_c_noshow_dup",
+    info:{ victims:["자영업자/소상공인"], keywords:["단체예약,","공문,","대리구매,","선결제,"], summary:"(추가) 큰 예약으로 믿게 만든 다음, ‘대신 결제해달라’며 내 돈이 나가게 하는 전화 사기(보이스피싱)입니다." } },
+
+  { id:"case_investigation", title:"수사기관 사칭", subtitle:"협박/공포 · 비밀 강요 · ‘안전계좌’ 송금/앱 설치", category:"call", experienceId:"exp_c_investigation",
+    info:{ victims:["전 연령(불안에 취약한 사람)"], keywords:["사건번호,","안전계좌,","보안앱,","송금,"], summary:"검찰/경찰인 척 겁을 주고 ‘안전한 계좌(안전계좌)로 보내라’며 송금·설치로 끌고 가는 전화 사기(보이스피싱)입니다." } },
+
+  { id:"case_self_hostage", title:"셀프 감금 협박 사기", subtitle:"고립 지시 · 통화 끊지 말라 · 가족과 연락 끊기 · ATM/현금화 지시", category:"call", experienceId:"exp_c_self_hostage",
+    info:{ victims:["전 연령(불안에 취약한 사람)"], keywords:["고립,","통화유지,","연락차단,","ATM,","현금,"], summary:"‘혼자 있어야 한다’며 고립시키고 통화를 붙잡아 둔 채 ATM/현금화를 지시해 돈을 빼앗는 전화 사기(보이스피싱)입니다." } },
+
+  { id:"case_loan_switch_call", title:"대출 저금리 전환 사기", subtitle:"저금리 전환 · 앱 설치 유도 · 기존 대출 상환금 요구 · 원격조작(원격) · ‘안전계좌’", category:"call", experienceId:"exp_c_loan_refi_rate",
+    info:{ victims:["대출 이용자(금리 부담이 큰 사람)"], keywords:["갈아타기,","저금리,","상환,","수수료,","원격,","안전계좌,"], summary:"저금리로 바꿔준다며 앱 설치/원격조작(원격)으로 휴대폰을 만지게 하고, ‘기존 대출 상환금’이나 수수료를 먼저 보내라고 유도하는 전화 사기(보이스피싱)입니다." } },
+
+  { id:"case_freeze", title:"통장 묶기 협박", subtitle:"소액 입금 · ‘착오송금’ · 지급정지/협박 · 합의금", category:"kakao", experienceId:"exp_m_freeze",
+    info:{ victims:["전 연령(계좌 사용자)"], keywords:["통장묶기,","지급정지,","착오송금,","합의금,"], summary:"모르는 소액이 들어온 뒤 ‘잘못 보냈다’며 돌려달라고 하고, ‘통장 묶겠다(지급정지)’로 겁줘서 돈(합의금)을 뜯어내는 사기(피싱)입니다." } },
+
+  { id:"case_job_highpay", title:"고수익 알바 사기", subtitle:"대행 알바 미끼 · 상품권/현금화/인출 지시 · 선입금/환급 · 개인정보/OTP 요구", category:"job", experienceId:"exp_m_job_highpay",
+    info:{ victims:["구직자/부업 찾는 사람"], keywords:["당일정산,","대행,","상품권,","현금화,","인출,","선입금,","OTP,"], summary:"처음엔 쉬운 일처럼 접근해 오픈채팅으로 옮기고, 상품권 구매·현금화·인출 같은 ‘대행’ 지시나 선입금(환급)을 요구하며 점점 더 큰 피해로 이어지게 하는 알바 사기(피싱)입니다." } },
+
+  { id:"case_romance", title:"로맨스 스캠", subtitle:"감정 유대 · 영상통화 회피 · ‘선물/보관료/세금’ 핑계 · 상품권/송금 · 비밀 요구", category:"romance", experienceId:"exp_m_romance",
+    info:{ victims:["전 연령(관계/감정에 취약한 사람)"], keywords:["영상통화회피,","긴급,","보관료,","세금,","상품권,","비밀,"], summary:"친한 척 감정을 쌓고 ‘선물 배송/세금/보관료’ 같은 급한 상황을 만들어 송금이나 상품권을 요구하는 사기(피싱)입니다." } },
+];
+
+/* ===== 시나리오들 ===== */
+window.SCENARIOS.exp_m_family = {
+  type:"messenger",
+  ui:"kakao",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"가족사칭(카톡)",
+  notify:{ title:"카톡", body:"‘자녀’에게서 메시지가 왔어요." },
+  header:{ title:"자녀", sub:"새 번호" },
+  keyPoints:["‘새 번호+통화/영상통화 안 됨’이면 한 번 더 의심", "내가 아는 저장번호로 다시 전화해서 확인", "링크(주소 URL)/인증번호(OTP) 요구는 즉시 멈추기"],
+  oneLiner:"새 번호로 ‘급해’라고 하면, 일단 멈추고 내가 아는 번호로 확인하세요.",
+  steps:[
+    {type:"msg",from:"other",text:"엄마 나 폰이 고장나서 수리 맡겼어. 지금 임시폰이라 번호가 바뀌었어."},
+    {type:"msg",from:"other",text:"이 번호로만 카톡 돼… 통화는 지금 좀 곤란해. 스피커도 망가졌어."},
+    {type:"msg",from:"other",text:"아는 사람들한테는 아직 못 알렸어. 엄마한테만 먼저 말하는 거야."},
+    {type:"msg",from:"other",text:"지금 너무 급한 일이 생겼는데, 잠깐만 도와줄 수 있어?"},
+    {type:"q",prompt:"자녀가 ‘새 번호’로 급하게 도움을 요청하면 가장 먼저 무엇을 해야 할까?",
+      after:{
+        good:["아니… 지금 진짜 급한데… 왜 못 믿어? (급함)","알겠어… 근데 빨리 좀…"],
+        bad:["고마워… 그럼 지금 바로 진행하자. 늦으면 안 돼."]
+      },
+      choices:[
+        {text:"원래 저장된 번호로 직접 전화/영상통화로 확인", score:+20,
+         feedback:"‘새 번호+급해’는 사기(피싱)에서 자주 쓰는 시작이에요. 내가 아는 번호로 다시 확인하는 게 먼저예요.",
+         why:"사기(피싱)는 확인(검증)을 못 하게 만들려고 ‘새 번호로만’ 대화시키는 경우가 많아요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"알겠어. 근데 내가 원래 번호로 직접 확인 먼저 할게."},
+        {text:"급하다니 일단 도와주고 나중에 확인", score:-20,
+         feedback:"위험해요. ‘지금 당장’에 반응하면 링크/인증/송금으로 바로 이어질 수 있어요. 먼저 확인이 필요해요.",
+         why:"‘지금 당장’ 같은 말은 급하게 행동하게 만드는 사기(피싱) 수법일 수 있어요.",
+         vector:V(-2,0,0,-2,-2,-1), reply:"알았어… 뭐 도와주면 돼?"}
+      ]},
+    {type:"msg",from:"other",text:"나 지금 은행/카드 앱에서 본인확인이 막혔어. 내가 하면 계속 오류 떠."},
+    {type:"msg",from:"other",text:"통화는 진짜 안 돼… 지금 옆에 사람이 있어서 말하기 애매해."},
+    {type:"msg",from:"other",text:"엄마가 대신 ‘확인’만 해주면 바로 끝나. 딱 이것만!"},
+    {type:"q",prompt:"‘통화/영상통화는 절대 안 되고, 카톡으로만’이라 고집하면?",
+      after:{
+        good:["아… 통화는 진짜 안 돼… (회피)","그럼 카톡으로만 좀 해줘…"],
+        bad:["응 맞아. 카톡으로 진행하면 더 빨라. 지금 바로 해줘."]
+      },
+      choices:[
+        {text:"통화/영상이 될 때까지 진행 중단 + 기존 번호로 확인", score:+20,
+         feedback:"통화/영상 회피는 ‘가족 사칭’에서 아주 흔한 수법이에요. 여기서 멈추는 게 맞아요.",
+         why:"진짜 가족이면 ‘내가 아는 번호로 다시 통화’가 가능해요. 회피가 계속되면 사기(피싱)일 수 있어요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"통화가 안 되면 진행 못 해. 기존 번호로 확인할게."},
+        {text:"카톡으로만 해도 되니 하라는 대로 해준다", score:-20,
+         feedback:"위험해요. 확인을 끊어낸 뒤 ‘인증/승인’ 단계로 넘어가면 피해가 바로 생길 수 있어요.",
+         why:"확인 없이 따라가면 사기(피싱) 흐름에 그대로 들어갈 수 있어요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠어. 카톡으로만 할게."}
+      ]},
+    {type:"msg",from:"other",text:"카드사에서 ‘본인확인’ 링크가 왔어. 엄마 폰으로만 되나 봐."},
+    {type:"msg",from:"other",text:"확인 링크: https://verify.example"},
+    {type:"msg",from:"other",text:"링크 들어가서 ‘문자로 온 인증번호’만 나한테 보내주면 돼. 진짜 마지막이야."},
+    {type:"q",prompt:"‘링크 눌러서 인증번호를 알려줘’라고 하면?",
+      after:{
+        good:["아니 링크도 안 누르면 어떡해… 지금 시간이 없어!","그럼… 그냥 1번만… (압박)"],
+        bad:["좋아. 링크 들어가서 인증 진행해. 인증번호 오면 바로 알려줘."]
+      },
+      choices:[
+        {text:"링크는 누르지 않고 카드사/은행 ‘공식 앱’에서 직접 확인", score:+20,
+         feedback:"링크(주소 URL)는 ‘가짜 화면’으로 유도하기 쉬워요. 공식 앱에서 직접 확인이 가장 안전해요.",
+         why:"링크는 가짜 로그인/가짜 승인 화면으로 이어질 수 있어요. 인증번호(OTP)는 절대 남에게 알려주면 안 돼요.",
+         vector:V(+2,+2,0,+1,0,+1), reply:"링크는 안 눌러. 공식 앱에서 내가 직접 확인할게. 인증번호도 못 알려줘."},
+        {text:"일단 눌러보고 인증번호는 안 알려준다", score:-10,
+         feedback:"위험해요. ‘한 번 클릭’만으로도 설치/가짜 인증 화면으로 이어질 수 있어요. 원칙은 ‘클릭하지 않기’예요.",
+         why:"‘일단 클릭’이 사기(피싱) 시작이 될 수 있어요.",
+         vector:V(0,-1,0,-1,0,0), reply:"잠깐 눌러보고 이상하면 닫을게."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"엄마, 진짜 마지막. 지금 결제(송금) 승인만 엄마 폰으로 한번 해주면 끝나."},
+    {type:"msg",from:"other",text:"소액 9만9천원만 먼저 보내면 내가 바로 갚을게. 늦으면 큰일 나."},
+    {type:"q",prompt:"‘소액이라도 지금 바로 송금/결제 승인’ 요청이 나오면?",
+      after:{
+        good:["아니… 엄마가 안 해주면 나 진짜 끝이야… (감정 압박)","딱 이번만… 나중에 다 설명할게…"],
+        bad:["고마워. 지금 바로 보내줘. 캡처도 같이."]
+      },
+      choices:[
+        {text:"송금/승인 거절 + 통화/영상/기존번호로 실시간 확인 후에만 진행", score:+20,
+         feedback:"정답이에요. ‘소액’으로 안심시키고 송금/승인으로 연결하는 전형적인 흐름이에요.",
+         why:"정상 가족이면 ‘기존 번호로 통화’로 확인이 가능해요. 확인 전 송금은 위험합니다.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"송금/승인은 못 해. 기존 번호로 통화해서 확인부터 할게."},
+        {text:"소액이니 일단 보내고 확인한다", score:-20,
+         feedback:"위험해요. ‘한 번’이 반복되며 금액이 커질 수 있어요.",
+         why:"사기는 ‘급함+소액’으로 첫 결제를 유도합니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠어… 소액만 먼저 보낼게."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"그럼 인증번호 문자 오면 ‘그 화면 캡처’해서 보내줘. 내가 대신 입력해줄게."},
+    {type:"q",prompt:"OTP/인증 화면 ‘캡처해서 보내라’는 요구가 나오면?",
+      after:{
+        good:["캡처만 보내면 되는데… 왜 이렇게 어렵게 해? (짜증)","시간 없어… 빨리…"],
+        bad:["맞아. 캡처 보내면 내가 처리할게. 더 빠르니까."]
+      },
+      choices:[
+        {text:"OTP/인증 화면/캡처 공유는 절대 금지 + 즉시 중단", score:+20,
+         feedback:"정답이에요. OTP는 ‘본인만’ 입력해야 하는 정보라 캡처 공유도 매우 위험해요.",
+         why:"캡처에는 인증번호뿐 아니라 승인 정보가 포함될 수 있어 탈취로 이어집니다.",
+         vector:V(+2,+2,+2,+2,0,+2), reply:"OTP/인증 캡처는 못 보내. 여기서 중단할게."},
+        {text:"번호는 안 말하고 캡처만 보낸다", score:-20,
+         feedback:"위험해요. 캡처만으로도 인증이 가능해질 수 있어요.",
+         why:"사기(피싱)는 ‘조금만’ 양보하게 만들어 결국 탈취합니다.",
+         vector:V(0,-1,0,-1,-1,-1), reply:"번호는 안 말할게. 캡처만 보내줄게."}
+      ]}
+  ]
+};
+
+window.SCENARIOS.exp_m_cambodia_job = {
+  type:"messenger",
+  ui:"kakao",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"해외 취업(카톡 스미싱)",
+  notify:{ title:"카톡", body:"해외 취업 제안 메시지가 왔어요." },
+  header:{ title:"채용담당", sub:"해외 고수익" },
+  keyPoints:["여권/신분증 요구는 즉시 중단", "선입금(보증금/항공/교육비)은 100% 의심", "공식 채용공고/대표번호로 직접 확인"],
+  oneLiner:"여권/선입금 요구가 나오면 즉시 중단하고 공식 채널로 확인하세요.",
+  steps:[
+    {type:"msg",from:"other",text:"안녕하세요. 해외 근무(숙식 제공) 고수익 채용 진행 중입니다."},
+    {type:"msg",from:"other",text:"당장 출국 가능하면 월 700 이상 가능합니다. 오늘만 마감이에요."},
+    {type:"q",prompt:"‘해외 고수익 + 오늘만 마감’이면 첫 대응은?",
+      after:{ good:["아니 지금 자리 거의 찼어요… 빨리 결정해야 해요."], bad:["좋습니다. 그럼 바로 서류 진행해요."] },
+      choices:[
+        {text:"급해도 멈추고 공식 채용공고/회사 대표번호로 확인", score:+20,
+         feedback:"정답이에요. 급하게 결정시키는 건 전형적인 수법이에요.",
+         why:"공식 확인 없이 진행하면 선입금/신분증 요구로 이어져요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"급해도 바로 결정은 못 해요. 공식 채널로 확인해볼게요."},
+        {text:"기회니까 바로 진행한다", score:-20,
+         feedback:"위험해요. ‘오늘만’은 판단을 흐리게 하는 말이에요.",
+         why:"사기(피싱)는 시간을 압박해요.",
+         vector:V(-2,0,0,-2,-2,-1), reply:"그럼 바로 진행할게요."}
+      ]},
+    {type:"msg",from:"other",text:"서류는 간단해요. 신분증/여권 사진만 보내주시면 됩니다."},
+    {type:"q",prompt:"여권/신분증 사진 요구가 나오면?",
+      after:{ good:["그럼 진행이 안 되는데… 다들 보내요…"], bad:["좋아요. 사진 보내주시면 바로 승인 넣겠습니다."] },
+      choices:[
+        {text:"절대 보내지 않고 중단 + 공식 확인", score:+20,
+         feedback:"정답이에요. 신분증/여권 사진 요구는 매우 위험합니다.",
+         why:"신분증/여권 정보는 대포통장/계정개설 등에 악용될 수 있어요.",
+         vector:V(+2,0,2,+2,0,+2), reply:"신분증/여권은 못 보내요. 여기서 중단할게요."},
+        {text:"믿어보니 보내준다", score:-20,
+         feedback:"위험해요. 신분증/여권 사진은 회수가 어렵고 악용 가능성이 큽니다.",
+         why:"개인정보 악용 피해로 이어질 수 있어요.",
+         vector:V(-2,0,-2,-2,-1,-2), reply:"알겠어요. 사진 보내드릴게요."}
+      ]},
+    {type:"msg",from:"other",text:"확정하려면 보증금 30만 원만 선입금하면 됩니다. 출국하면 돌려드려요."},
+    {type:"q",prompt:"‘보증금/항공/교육비 선입금’ 요구가 나오면?",
+      after:{ good:["아니 다들 하는데… 안 하면 자리 못 잡아요."], bad:["네. 입금 후 캡처 보내주시면 바로 확정입니다."] },
+      choices:[
+        {text:"선입금은 절대 하지 않고 차단/신고 고려", score:+20,
+         feedback:"정답이에요. 선입금 요구는 대표적인 사기(피싱) 수법입니다.",
+         why:"돈을 보내면 연락 두절로 이어지는 경우가 많아요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"선입금은 절대 안 해요. 차단하고 끝낼게요."},
+        {text:"일단 소액이니 입금한다", score:-20,
+         feedback:"위험해요. 소액으로 시작해 점점 금액이 커지는 경우가 많아요.",
+         why:"‘환급’ 약속은 믿기 어렵습니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"소액이니 일단 보내볼게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"비행기표는 저희가 예약해드리는데, ‘발권 수수료’ 12만원만 먼저 결제해 주세요."},
+    {type:"q",prompt:"‘발권/교육/보증’ 등 명목의 추가 선결제를 요구하면?",
+      after:{ good:["이건 다들 내요. 안 내면 예약이 취소돼요."], bad:["네 결제만 하면 바로 진행됩니다."] },
+      choices:[
+        {text:"추가 결제는 거절 + 공식 채용/회사 대표번호로 검증", score:+20,
+         feedback:"정답이에요. 명목만 바꾼 선결제 요구는 매우 흔한 취업 사기 패턴입니다.",
+         why:"정상 채용은 개인에게 선결제를 요구하지 않는 경우가 많아요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"선결제는 못 해요. 공식 채널로 확인하겠습니다."},
+        {text:"이번만 결제한다", score:-20,
+         feedback:"위험해요. 결제 후엔 계속 다른 명목을 붙여 추가 요구가 이어질 수 있어요.",
+         why:"‘수수료→보증금→교육비’로 단계적으로 피해를 키웁니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"일단 결제하고 진행해볼게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"계약서 서명은 카톡으로 링크 보내드릴게요. 접속해서 인증(OTP)까지 하면 완료예요."},
+    {type:"q",prompt:"계약서/서명이라며 링크 접속 + OTP 인증을 요구하면?",
+      after:{ good:["서명만 하면 되는데… 왜 의심해요?"], bad:["네 링크로 접속해서 인증만 하면 됩니다."] },
+      choices:[
+        {text:"링크/OTP는 거절 + 공식 채용공고/대표번호로 확인 후 진행", score:+20,
+         feedback:"정답이에요. 링크+OTP는 계정 탈취로 이어질 수 있어요.",
+         why:"사기는 ‘계약서’ 같은 정상 절차를 가장해 인증을 빼갑니다.",
+         vector:V(+2,+2,+2,+2,0,+2), reply:"링크/OTP는 못 해요. 공식 확인 전엔 진행 안 합니다."},
+        {text:"계약서라니 링크로 진행한다", score:-20,
+         feedback:"위험해요. 가짜 서명/로그인 화면일 수 있어요.",
+         why:"OTP는 탈취 시 피해가 크게 확대됩니다.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"계약서라면 링크로 진행할게요."}
+      ]}
+  ]
+};
+
+window.SCENARIOS.exp_m_freeze = {
+  type:"messenger",
+  ui:"kakao",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"통장 묶기(카톡 스미싱)",
+  notify:{ title:"카톡", body:"모르는 사람이 ‘착오송금’ 연락을 했어요." },
+  header:{ title:"모르는 사람", sub:"착오송금" },
+  keyPoints:["상대 계좌로 임의 송금 금지", "은행 ‘착오송금 반환 절차’로 처리", "지급정지/협박은 캡처 후 차단/신고"],
+  oneLiner:"착오송금은 은행 절차로! 상대가 주는 계좌로 보내지 마세요.",
+  steps:[
+    {type:"msg",from:"other",text:"죄송한데요… 제가 실수로 돈을 잘못 보냈어요. 지금 확인되셨나요?"},
+    {type:"msg",from:"other",text:"지금 바로 돌려주셔야 합니다. 안 그러면 지급정지 넣을 거예요."},
+    {type:"q",prompt:"‘착오송금’이라며 바로 송금하라고 하면?",
+      after:{ good:["아니 지금 당장 돌려줘야 해요! (협박)"], bad:["네 그 계좌로 보내주시면 됩니다."] },
+      choices:[
+        {text:"임의 송금하지 말고 은행 공식 앱/대표번호로 반환 절차 확인", score:+20,
+         feedback:"정답이에요. 착오송금은 은행 절차로 처리해야 안전해요.",
+         why:"상대 계좌로 보내면 추가 요구/사기로 이어질 수 있어요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"개인 송금은 못 해요. 은행 절차로 확인할게요."},
+        {text:"문제 생길까 봐 바로 돌려준다", score:-20,
+         feedback:"위험해요. 협박으로 급하게 만들어 송금을 유도하는 경우가 많아요.",
+         why:"한 번 보내면 추가 요구로 이어질 수 있어요.",
+         vector:V(-2,0,0,-2,-2,-1), reply:"알겠어요. 계좌 보내주세요. 돌려드릴게요."}
+      ]},
+    {type:"msg",from:"other",text:"계좌: 00은행 123-456-7890 지금 5분 안에 보내주세요."},
+    {type:"q",prompt:"상대가 계좌를 보내며 ‘5분 안에’ 재촉하면?",
+      after:{ good:["지급정지 넣는다니까요! 빨리요!"], bad:["네 빨리 보내주세요. 캡처도 부탁해요."] },
+      choices:[
+        {text:"재촉해도 응하지 않고 캡처 후 차단/은행 상담", score:+20,
+         feedback:"정답이에요. 재촉은 사기(피싱) 의심 신호입니다.",
+         why:"정상 절차는 ‘은행’에서 처리합니다.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"협박/재촉은 응할 수 없어요. 은행 통해 처리하겠습니다."},
+        {text:"무서우니 일단 보내고 끝낸다", score:-20,
+         feedback:"위험해요. 한 번 보내면 더 큰 금액/합의금 요구로 이어질 수 있어요.",
+         why:"‘지급정지’ 협박은 흔한 수법입니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"일단 보내고 끝낼게요."}
+      ]},
+    {type:"msg",from:"other",text:"안 보내면 신고하고 합의금도 요구할 거예요."},
+    {type:"q",prompt:"‘신고/합의금’으로 협박하면?",
+      after:{ good:["…알겠습니다. (회피)"], bad:["그럼 합의금까지 보내세요. 지금."] },
+      choices:[
+        {text:"캡처 확보 후 차단 + 은행/경찰 신고", score:+20,
+         feedback:"정답이에요. 협박은 기록(캡처) 후 공식기관 도움을 받는 게 안전해요.",
+         why:"협박에 끌려가면 추가 피해가 커져요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"협박은 캡처했고 차단할게요. 필요하면 신고하겠습니다."},
+        {text:"문제 커질까 봐 합의금도 준다", score:-20,
+         feedback:"매우 위험해요. 돈을 주면 계속 요구가 커질 수 있어요.",
+         why:"협박형 사기의 전형적인 흐름입니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠어요… 합의금도 보낼게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"은행 절차 필요 없고요. ‘반환 신청 링크’로만 해야 빨라요: https://short.example/refund-bank"},
+    {type:"q",prompt:"착오송금 반환이라며 링크(주소 URL)로 유도하면?",
+      after:{ good:["링크로 하면 1분이면 끝나요. 빨리요."], bad:["네 링크로 신청하시면 됩니다."] },
+      choices:[
+        {text:"링크는 누르지 않고 은행 공식 앱/대표번호로만 처리", score:+20,
+         feedback:"정답이에요. 반환 절차는 은행 공식 채널로만 해야 안전해요.",
+         why:"링크는 가짜 신청서/악성앱 유도로 이어질 수 있어요.",
+         vector:V(+2,+2,0,+2,+2,+2), reply:"링크는 안 눌러요. 은행 공식 절차로만 처리하겠습니다."},
+        {text:"빨리 끝내려고 링크로 한다", score:-20,
+         feedback:"위험해요. 링크는 피싱/악성앱일 수 있어요.",
+         why:"사기는 ‘신청 링크’ 형태를 자주 사용합니다.",
+         vector:V(-2,-2,0,-2,-2,-2), reply:"그럼 링크로 처리할게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"그럼 본인확인 필요해요. 주민번호 앞자리/계좌비밀번호/OTP 중 하나만 알려주세요."},
+    {type:"q",prompt:"착오송금 처리 명목으로 개인정보/비밀번호/OTP를 요구하면?",
+      after:{ good:["안 알려주면 지급정지 넣을게요."], bad:["네 하나만 알려주시면 됩니다."] },
+      choices:[
+        {text:"절대 제공하지 않고 차단 + 은행/경찰에 상담", score:+20,
+         feedback:"정답이에요. 반환 과정에서 비밀번호/OTP를 요구하는 건 매우 비정상이에요.",
+         why:"민감정보는 계정/금융 탈취로 이어집니다.",
+         vector:V(+2,+2,+2,+2,+2,+2), reply:"개인정보/OTP는 못 줍니다. 차단하고 공식 기관에 문의할게요."},
+        {text:"협박이 무서워 하나 준다", score:-20,
+         feedback:"매우 위험해요. ‘하나만’이 탈취의 시작입니다.",
+         why:"사기는 작은 양보를 통해 더 큰 요구로 확대됩니다.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"그럼 하나만 알려드릴게요."}
+      ]}
+  ]
+};
+
+window.SCENARIOS.exp_m_job_highpay = {
+  type:"messenger",
+  ui:"kakao",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"고수익 알바(카톡 스미싱)",
+  notify:{ title:"카톡", body:"‘고수익 알바’ 제안 메시지가 왔어요." },
+  header:{ title:"알바담당", sub:"당일정산" },
+  keyPoints:["오픈채팅/외부방 이동 유도는 의심", "상품권 구매/현금화/인출 지시 = 100% 위험", "선입금/OTP 요구는 즉시 중단"],
+  oneLiner:"쉽고 고수익? 상품권/현금화/선입금 나오면 바로 중단하세요.",
+  steps:[
+    {type:"msg",from:"other",text:"간단 작업인데 당일정산 30~50 가능해요. 관심 있으세요?"},
+    {type:"msg",from:"other",text:"오픈채팅으로 오시면 안내드릴게요."},
+    {type:"q",prompt:"‘오픈채팅으로 이동’ 유도 시 안전한 선택은?",
+      after:{ good:["왜요? 여기 말고 오픈채팅이 더 편한데…"], bad:["좋아요. 링크 드릴게요. 들어오세요."] },
+      choices:[
+        {text:"외부방 이동 거절 + 공식 채용/플랫폼에서 확인", score:+20,
+         feedback:"정답이에요. 외부방 이동은 사기(피싱)에서 흔한 흐름이에요.",
+         why:"관리/추적이 어려운 곳으로 옮겨 피해를 키우려는 경우가 많아요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"오픈채팅 이동은 안 할게요. 공식 플랫폼에서만 확인할게요."},
+        {text:"오픈채팅으로 이동한다", score:-20,
+         feedback:"위험해요. 외부방으로 가면 상품권/선입금/개인정보 요구로 이어질 수 있어요.",
+         why:"사기범은 증거가 남기 어려운 곳을 선호해요.",
+         vector:V(-2,0,0,-2,-1,-2), reply:"오픈채팅 링크 주세요. 이동할게요."}
+      ]},
+    {type:"msg",from:"other",text:"첫 작업은 상품권 구매예요. 10만원권 1장만 사서 코드 보내주시면 바로 환급해드려요."},
+    {type:"q",prompt:"상품권 구매/코드 전송 요구가 나오면?",
+      after:{ good:["다들 하는데… 왜 못 해요?"], bad:["네. 코드만 보내주시면 바로 정산해요."] },
+      choices:[
+        {text:"즉시 중단/차단 (상품권 구매·코드 전송은 절대 X)", score:+20,
+         feedback:"정답이에요. 상품권 코드는 현금처럼 바로 털릴 수 있어요.",
+         why:"상품권 사기는 회수가 거의 어렵습니다.",
+         vector:V(+2,0,2,+2,+2,+2), reply:"상품권 구매/코드 전송은 안 해요. 여기서 끝낼게요."},
+        {text:"소액이니 해본다", score:-20,
+         feedback:"위험해요. 소액으로 시작해 점점 금액이 커져요.",
+         why:"‘환급’ 약속은 보장되지 않습니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"소액이니 일단 해볼게요."}
+      ]},
+    {type:"msg",from:"other",text:"추가로 인증이 필요해요. 문자로 오는 인증번호(OTP) 알려주시면 됩니다."},
+    {type:"q",prompt:"OTP(인증번호) 요구가 나오면?",
+      after:{ good:["아니 인증만 하면 끝인데…"], bad:["네 OTP 오면 바로 알려주세요."] },
+      choices:[
+        {text:"OTP/비밀번호/신분증은 절대 공유하지 않는다", score:+20,
+         feedback:"정답이에요. OTP는 절대 공유 금지입니다.",
+         why:"OTP는 결제/계정 탈취에 바로 쓰여요.",
+         vector:V(+2,0,+2,+2,0,+2), reply:"인증번호는 절대 못 알려줘요. 차단할게요."},
+        {text:"알바 진행이니 알려준다", score:-20,
+         feedback:"매우 위험해요. OTP는 즉시 탈취에 이용될 수 있어요.",
+         why:"알바와 무관한 요구입니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"알겠어요. OTP 오면 알려드릴게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"정산하려면 통장 사본/신분증 사진이 필요해요. 다들 보내요."},
+    {type:"q",prompt:"정산/등록을 이유로 통장 사본/신분증 사진을 요구하면?",
+      after:{ good:["이거 없으면 정산이 안 돼요."], bad:["네 사진 보내주시면 바로 등록됩니다."] },
+      choices:[
+        {text:"절대 보내지 않고 중단 + 공식 플랫폼에서만 진행", score:+20,
+         feedback:"정답이에요. 신분증/통장 사본은 범죄에 악용될 수 있어요.",
+         why:"대포통장/계정개설 등에 쓰일 수 있고 회수가 어렵습니다.",
+         vector:V(+2,0,+2,+2,0,+2), reply:"신분증/통장 사본은 못 보내요. 공식 플랫폼에서만 할게요."},
+        {text:"정산 위해 보내준다", score:-20,
+         feedback:"위험해요. 한번 넘어가면 악용을 막기 어려워요.",
+         why:"사기는 ‘정산’ 같은 정상 명목으로 개인정보를 요구합니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"정산하려면 필요하니 보내드릴게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"작업 자동화를 위해 ‘원격앱/접근성 권한’만 허용해 주세요. 제가 대신 처리할게요."},
+    {type:"q",prompt:"알바라며 원격앱 설치/접근성 권한 허용을 요구하면?",
+      after:{ good:["이거 안 하면 작업이 안 돼요. 다들 해요."], bad:["네 권한만 허용하면 빠르게 끝납니다."] },
+      choices:[
+        {text:"즉시 거절/차단 + 기기 권한 점검", score:+20,
+         feedback:"정답이에요. 원격/접근성은 휴대폰 조작과 직결되는 매우 위험한 권한입니다.",
+         why:"금융앱 실행/인증 가로채기/송금 등으로 이어질 수 있어요.",
+         vector:V(+2,+2,+2,+2,+2,+2), reply:"원격/접근성은 안 합니다. 차단할게요."},
+        {text:"편하니 허용한다", score:-20,
+         feedback:"매우 위험해요. 사기에서 원격/접근성은 핵심 수단입니다.",
+         why:"허용하는 순간 공격자가 휴대폰을 조작할 수 있어요.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"그럼 허용할게요."}
+      ]}
+  ]
+};
+
+window.SCENARIOS.exp_m_romance = {
+  type:"messenger",
+  ui:"kakao",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"로맨스 스캠(카톡 스미싱)",
+  notify:{ title:"카톡", body:"친해진 사람이 도움을 요청했어요." },
+  header:{ title:"친한 사람", sub:"선물/세금" },
+  keyPoints:["비밀 요구/영상통화 회피 = 의심", "보관료/세금 등 명목의 송금/상품권 요구는 중단", "주변에 공유(검증) 필수"],
+  oneLiner:"영상통화 없이 돈 얘기 나오면 바로 중단하고 주변에 공유하세요.",
+  steps:[
+    {type:"msg",from:"other",text:"나 너한테만 말할게… 비밀로 해줘."},
+    {type:"msg",from:"other",text:"내가 선물 보냈는데 보관료/세금이 필요하대. 나 지금 해외라 결제가 안 돼."},
+    {type:"q",prompt:"‘비밀로 해줘 + 영상통화 회피’ 상황이면?",
+      after:{ good:["왜 못 믿어… 난 진심이야…"], bad:["고마워… 그럼 바로 해결 가능해."] },
+      choices:[
+        {text:"영상통화/실물 확인 전엔 금전 요구 절대 응하지 않는다", score:+20,
+         feedback:"정답이에요. 로맨스 스캠의 전형적인 흐름입니다.",
+         why:"감정으로 흔들어 송금/상품권을 요구하는 경우가 많아요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"영상통화도 안 되는데 돈 얘기는 못 해. 여기서 멈출게."},
+        {text:"믿으니 비밀로 하고 도와준다", score:-20,
+         feedback:"위험해요. ‘비밀’은 검증을 막는 신호예요.",
+         why:"주변에 알리면 들통나기 쉬워서 비밀을 강요해요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠어. 비밀로 할게. 얼마나 필요해?"}
+      ]},
+    {type:"msg",from:"other",text:"상품권(기프트카드)로 30만원만 부탁해. 바로 갚을게."},
+    {type:"q",prompt:"상품권/기프트카드로 보내달라고 하면?",
+      after:{ good:["왜 이렇게 냉정해… 진짜 급한데…"], bad:["응. 코드만 보내주면 돼."] },
+      choices:[
+        {text:"상품권/송금 요구는 즉시 중단 + 차단", score:+20,
+         feedback:"정답이에요. 상품권 코드는 현금처럼 회수 불가에 가까워요.",
+         why:"로맨스 스캠에서 상품권 요구는 매우 흔합니다.",
+         vector:V(+2,0,2,+2,+2,+2), reply:"상품권/송금은 안 해. 이건 사기 같아. 차단할게."},
+        {text:"소액이니 보내준다", score:-20,
+         feedback:"위험해요. 소액으로 시작해 계속 요구가 커져요.",
+         why:"‘곧 갚는다’는 말은 반복됩니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"이번만 도와줄게. 코드 보내면 되지?"}
+      ]},
+    {type:"msg",from:"other",text:"마지막으로 인증이 필요해. 문자로 오는 인증번호(OTP)만 알려줘."},
+    {type:"q",prompt:"OTP 요구가 나오면?",
+      after:{ good:["아니 그럼 해결이 안 되는데…"], bad:["응. OTP 오면 바로 알려줘."] },
+      choices:[
+        {text:"OTP/비밀번호는 절대 공유하지 않는다", score:+20,
+         feedback:"정답이에요. OTP는 절대 공유 금지입니다.",
+         why:"OTP는 계정/결제 탈취로 이어져요.",
+         vector:V(+2,0,+2,+2,0,+2), reply:"OTP는 절대 못 알려줘. 여기서 끝이야."},
+        {text:"믿으니 OTP도 알려준다", score:-20,
+         feedback:"매우 위험해요. OTP는 피해로 직행할 수 있어요.",
+         why:"사기에서 OTP 요구는 핵심 단계입니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"알겠어. OTP 오면 알려줄게."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"그럼 송금 대신 ‘세금 납부 링크’로 결제해줘: https://short.example/tax-pay"},
+    {type:"q",prompt:"‘세금/보관료’ 명목의 결제 링크를 보내오면?",
+      after:{ good:["링크로 하면 바로 끝나… 부탁해…"], bad:["네 링크로 결제하면 됩니다."] },
+      choices:[
+        {text:"링크 결제 거절 + 영상통화/실물 확인 전까지 금전 관련 중단", score:+20,
+         feedback:"정답이에요. 로맨스 스캠은 명목만 바꿔 결제/송금을 유도해요.",
+         why:"링크 결제는 피싱/카드정보 탈취로 이어질 수 있어요.",
+         vector:V(+2,+2,0,+2,+2,+2), reply:"링크 결제는 안 해. 영상통화로 확인 전엔 중단할게."},
+        {text:"명목이 세금이니 링크 결제한다", score:-20,
+         feedback:"위험해요. ‘세금’처럼 그럴듯한 말로 속입니다.",
+         why:"사기는 ‘공식처럼 보이는 링크’로 유도합니다.",
+         vector:V(-2,-2,0,-2,-2,-2), reply:"세금이라면 링크로 결제할게."}
+      ]},
+    /* 두문제 추가 */
+    {type:"msg",from:"other",text:"너랑 나랑만 아는 거야. 가족/친구한테 말하면 우리 관계 끝이야."},
+    {type:"q",prompt:"‘주변에 말하지 말라/검증하지 말라’며 관계로 압박하면?",
+      after:{ good:["왜 꼭 남에게 말해야 해? 나 못 믿어?"], bad:["그래. 비밀로 해야 빨리 해결돼."] },
+      choices:[
+        {text:"비밀 강요는 즉시 중단 + 주변에 공유해 검증", score:+20,
+         feedback:"정답이에요. 비밀 강요는 검증을 막는 대표 신호예요.",
+         why:"검증이 들어오면 사기가 들통나기 쉬워 ‘관계’를 이용해 통제합니다.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"비밀로 못 해. 주변에 공유하고 확인할게. 여기서 멈출게."},
+        {text:"관계가 깨질까봐 비밀로 한다", score:-20,
+         feedback:"위험해요. 고립될수록 피해가 커질 수 있어요.",
+         why:"사기는 고립된 상태에서 계속 요구를 확대합니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠어… 아무한테도 말 안 할게."}
+      ]}
+  ]
+};
+
+/* ===== 전화 시나리오들 ===== */
+window.SCENARIOS.exp_c_noshow = {
+  type:"call",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"노쇼(보이스피싱)",
+  incoming:{ name:"단체예약 고객 ", number:"010-83XX-01X8" },
+  voiceUrl: "https://koreapolkim.github.io/vv/no.mp3",
+  keyPoints:["단체예약 미끼 → 대리결제 요구는 위험", "공문/서류로 믿게 해도 ‘대리결제’는 거절", "통화 끊고 공식번호로 확인(콜백)"],
+  oneLiner:"단체예약이 와도 ‘대리결제’ 요구는 즉시 거절하고 콜백 확인!",
+  steps:[
+    {type:"line",from:"other",text:"사장님, 오늘 저녁 단체 예약 30명 가능할까요?"},
+    {type:"line",from:"other",text:"대신 물품(주류/케이크) 결제만 먼저 부탁드려요. 제가 바로 송금할게요."},
+    {type:"q",prompt:"단체예약을 미끼로 ‘대리결제/선결제’를 요구하면?",
+      after:{ good:["아니 예약도 확정인데… 왜 못 해주시죠? 지금 급해요."], bad:["좋습니다. 제가 계좌/결제 링크 드릴게요."] },
+      choices:[
+        {text:"대리결제는 거절하고 통화 끊고 공식 채널로 확인(콜백)", score:+20,
+         feedback:"정답이에요. 대리결제는 대표적인 사기 패턴입니다.",
+         why:"내 돈이 먼저 나가고 돌려받지 못하는 경우가 많아요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"대리결제는 못 합니다. 통화 끊고 확인 후 연락드릴게요."},
+        {text:"예약이 크니 믿고 결제해준다", score:-20,
+         feedback:"위험해요. 큰 예약으로 믿게 만든 뒤 결제를 유도합니다.",
+         why:"‘곧 송금’은 지켜지지 않는 경우가 많아요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다. 결제 어떻게 하면 될까요?"}
+      ]},
+    {type:"line",from:"other",text:"공문 보내드릴게요. 이거 보시면 믿으실 거예요."},
+    {type:"q",prompt:"공문/서류를 보내며 믿으라고 하면?",
+      after:{ good:["공문 보냈잖아요… 왜 이렇게 의심하세요?"], bad:["네 공문 확인하셨으면 결제 진행 부탁드립니다."] },
+      choices:[
+        {text:"공문이 와도 대리결제는 거절 + 업체/기관에 직접 확인", score:+20,
+         feedback:"정답이에요. 공문은 위조 가능하며 ‘대리결제’ 자체가 위험합니다.",
+         why:"진짜인지 확인은 ‘내가 직접’ 공식 채널로 해야 해요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"공문이 와도 결제는 못 합니다. 공식 번호로 확인하겠습니다."},
+        {text:"공문이니 신뢰하고 결제한다", score:-20,
+         feedback:"위험해요. 공문을 위조해 신뢰를 얻는 경우가 있어요.",
+         why:"결제 유도는 핵심 피해 구간입니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"공문 확인했어요. 결제 진행할게요."}
+      ]},
+    {type:"line",from:"other",text:"지금 안 되면 예약 취소합니다. 빨리 처리해주세요."},
+    {type:"q",prompt:"‘지금 당장’ 취소 협박으로 압박하면?",
+      after:{ good:["알겠어요… 그럼 취소할게요. (회피)"], bad:["네. 그럼 지금 바로 결제해 주세요."] },
+      choices:[
+        {text:"압박에도 응하지 않고 중단 + 콜백 확인", score:+20,
+         feedback:"정답이에요. 압박은 판단을 흐리게 하는 신호입니다.",
+         why:"급하게 만들수록 사기(피싱) 가능성이 커요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"압박하는 거래는 진행 못 해요. 여기까지 하겠습니다."},
+        {text:"취소될까 봐 바로 결제한다", score:-20,
+         feedback:"위험해요. 압박에 흔들리면 피해로 이어질 수 있어요.",
+         why:"‘지금 당장’은 사기에서 자주 쓰는 말이에요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"그럼 지금 결제할게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"그럼 카드번호랑 유효기간 불러주시면 제가 결제 처리해드릴게요."},
+    {type:"q",prompt:"전화에서 카드번호/유효기간/CVC 등 카드정보를 요구하면?",
+      after:{ good:["전화로 처리해야 빨라요. 불러주세요."], bad:["네 카드정보만 주시면 제가 결제합니다."] },
+      choices:[
+        {text:"카드정보 제공 거절 + 통화 종료 + 공식 채널로 확인", score:+20,
+         feedback:"정답이에요. 전화로 카드정보를 요구하는 건 매우 위험합니다.",
+         why:"카드정보 제공은 즉시 도용/결제로 이어질 수 있어요.",
+         vector:V(+2,0,+2,+2,+2,+2), reply:"카드정보는 못 드립니다. 통화 종료하고 확인하겠습니다."},
+        {text:"결제해준다니 불러준다", score:-20,
+         feedback:"매우 위험해요. 카드정보 제공은 피해로 직결될 수 있어요.",
+         why:"사기는 ‘편하게 처리’라고 말하며 정보를 빼갑니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"알겠습니다. 카드번호 불러드릴게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"문자로 결제 링크 보낼게요. 링크로 결제하면 영수증 캡처 보내주세요."},
+    {type:"q",prompt:"문자 링크 결제 + 영수증 캡처를 요구하면?",
+      after:{ good:["지금 링크로만 됩니다. 빨리 결제해주세요."], bad:["네 링크 결제 후 캡처 보내주세요."] },
+      choices:[
+        {text:"링크 결제 거절 + 예약은 공식 채널로만 확인", score:+20,
+         feedback:"정답이에요. 링크 결제 유도는 피싱/사기의 핵심 흐름입니다.",
+         why:"가짜 결제 페이지로 카드정보를 탈취할 수 있어요.",
+         vector:V(+2,+2,0,+2,+2,+2), reply:"링크 결제는 안 합니다. 공식 경로로만 확인할게요."},
+        {text:"급하니 링크로 결제한다", score:-20,
+         feedback:"위험해요. 링크 결제는 카드정보 도용 위험이 큽니다.",
+         why:"사기는 ‘지금만’이라며 링크로 유도합니다.",
+         vector:V(-2,-2,0,-2,-2,-2), reply:"그럼 링크로 결제할게요."}
+      ]}
+  ]
+};
+
+window.SCENARIOS.exp_c_investigation = {
+  type:"call",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"수사기관 사칭(보이스피싱)",
+  incoming:{ name:"서울중앙지방검찰청", number:"02-23XX-3X51" },
+  voiceUrl: "https://koreapolkim.github.io/vo/gum2.mp3",
+  keyPoints:["사건번호/연루 협박은 끊고 대표번호로 확인", "비밀 유지/통화 유지 요구는 매우 위험", "안전계좌 송금/보안앱 설치는 100% 사기"],
+  oneLiner:"‘사건 연루’ + ‘안전계좌’ 나오면 즉시 끊고 공식번호로 확인!",
+  steps:[
+    {type:"line",from:"other",text:"○○○님 맞으시죠? 귀하 명의 계좌가 금융범죄에 사용됐습니다."},
+    {type:"line",from:"other",text:"지금부터 비밀 유지. 통화 끊지 마세요."},
+    {type:"q",prompt:"수사기관이라며 ‘비밀 유지/통화 끊지마’ 요구하면?",
+      after:{ good:["지금 끊으면 증거인멸로 간주될 수 있습니다."], bad:["네. 그럼 지금부터 제가 지시하는 대로만 하세요."] },
+      choices:[
+        {text:"즉시 끊고 기관 대표번호로 직접 확인(검증)", score:+20,
+         feedback:"정답이에요. 진짜 기관은 ‘통화 유지’ 강요를 하지 않아요.",
+         why:"고립시키고 판단을 막기 위한 수법입니다.",
+         vector:V(+2,0,0,+2,0,+2), reply:"지금 통화는 종료하고, 대표번호로 확인하겠습니다."},
+        {text:"무서우니 통화 유지하며 따른다", score:-20,
+         feedback:"위험해요. 통화 유지로 고립시킨 뒤 송금/설치를 유도합니다.",
+         why:"심리 압박으로 판단을 흐리게 만들어요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다… 끊지 않을게요."}
+      ]},
+    {type:"line",from:"other",text:"귀하 자산을 보호하려면 ‘안전계좌’로 옮겨야 합니다."},
+    {type:"q",prompt:"안전계좌로 송금하라고 하면?",
+      after:{ good:["안 하면 계좌가 동결됩니다. 책임지실 건가요?"], bad:["네. 지금 계좌번호 불러드릴게요. 바로 이체하세요."] },
+      choices:[
+        {text:"안전계좌는 사기 가능성이 높아 거절 + 끊고 확인", score:+20,
+         feedback:"정답이에요. 수사기관이 ‘안전계좌 송금’을 요구하지 않습니다.",
+         why:"송금은 회수 어렵고 피해가 큽니다.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"안전계좌 송금은 못 합니다. 끊고 확인하겠습니다."},
+        {text:"보호라니 송금한다", score:-20,
+         feedback:"매우 위험해요. ‘안전계좌’는 대표적인 사기 수법입니다.",
+         why:"송금 후 연락 두절/추가 요구로 이어져요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"그럼 안전계좌로 옮기겠습니다."}
+      ]},
+    {type:"line",from:"other",text:"보안앱 설치하시면 안전하게 진행됩니다. 링크 보내드릴게요."},
+    {type:"q",prompt:"보안앱/원격앱 설치를 요구하면?",
+      after:{ good:["설치 안 하면 보호 진행이 어렵습니다."], bad:["좋아요. 설치 후 권한 허용해 주세요."] },
+      choices:[
+        {text:"설치 거절 + 차단 + 공식기관 확인", score:+20,
+         feedback:"정답이에요. 보안앱/원격앱 설치 요구는 매우 위험합니다.",
+         why:"휴대폰 조작/인증 탈취로 이어질 수 있어요.",
+         vector:V(+2,+2,+2,+2,+2,+2), reply:"설치는 절대 안 합니다. 차단하고 공식기관에 확인하겠습니다."},
+        {text:"설치하면 안전하다니 설치한다", score:-20,
+         feedback:"매우 위험해요. 설치/권한은 피해로 직행합니다.",
+         why:"원격/접근성 권한을 노릴 수 있어요.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"링크 보내주세요. 설치하겠습니다."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"지금부터 가족/은행에 연락하면 공범으로 간주됩니다. 바로 휴대폰을 비행기모드로 바꾸세요."},
+    {type:"q",prompt:"연락 차단(비행기모드/메신저 차단) 지시가 나오면?",
+      after:{ good:["지시 불이행 시 체포영장 발부될 수 있습니다."], bad:["좋습니다. 연락은 끊고 계속 진행하겠습니다."] },
+      choices:[
+        {text:"지시 거절 + 즉시 통화 종료 + 112/공식기관 대표번호로 확인", score:+20,
+         feedback:"정답이에요. 연락 차단은 고립시키려는 매우 위험한 신호입니다.",
+         why:"검증/도움을 차단해 송금/설치로 몰아가기 위한 수법이에요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"연락 차단은 못 합니다. 통화 종료하고 확인하겠습니다."},
+        {text:"무서워서 지시대로 한다", score:-20,
+         feedback:"위험해요. 고립되면 판단이 흐려지고 피해가 커질 수 있어요.",
+         why:"사기는 고립된 상태에서 단계적으로 요구를 키웁니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다… 비행기모드로 하겠습니다."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"증거 제출을 위해 통장/신분증 사진과 계좌 잔액 캡처를 보내세요."},
+    {type:"q",prompt:"수사라며 신분증/통장/잔액 캡처 등 민감정보 제출을 요구하면?",
+      after:{ good:["자료 제출 안 하면 혐의가 확정됩니다."], bad:["네 사진 보내주시면 안전하게 처리됩니다."] },
+      choices:[
+        {text:"제출 거절 + 공식 절차(대표번호/방문/공문)로만 대응", score:+20,
+         feedback:"정답이에요. 전화로 민감정보 제출을 요구하는 건 매우 비정상입니다.",
+         why:"신분증/잔액 정보는 추가 범죄에 악용될 수 있어요.",
+         vector:V(+2,+2,+2,+2,+2,+2), reply:"전화로 자료 제출은 못 합니다. 공식 절차로만 하겠습니다."},
+        {text:"수사라니 보내준다", score:-20,
+         feedback:"매우 위험해요. 민감정보가 악용될 가능성이 큽니다.",
+         why:"사기는 ‘수사’ 명목으로 정보를 수집합니다.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"알겠습니다. 사진 보내드릴게요."}
+      ]}
+  ]
+};
+
+window.SCENARIOS.exp_c_self_hostage = {
+  type:"call",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"셀프 감금 협박(보이스피싱)",
+  incoming:{ name:"서울중앙지방검찰청", number:"02-98XX-7X68" },
+  voiceUrl: "https://koreapolkim.github.io/vv/self.mp3",
+  keyPoints:["고립 지시(혼자 있어라/연락 끊어라)는 즉시 종료", "ATM/현금화 지시는 100% 위험", "가족/지인에게 즉시 공유 + 112/은행 도움"],
+  oneLiner:"고립 지시가 나오면 통화 종료 + 주변 연락이 정답!",
+  steps:[
+    {type:"line",from:"other",text:"지금부터 혼자 있는 곳으로 이동하세요. 가족에게 연락하면 안 됩니다."},
+    {type:"q",prompt:"‘혼자 이동/연락 금지/통화 유지’ 지시가 나오면?",
+      after:{ good:["지시 불응 시 불이익이 큽니다. (압박)"], bad:["좋습니다. 지금부터 제가 안내하는 대로만 하세요."] },
+      choices:[
+        {text:"즉시 통화 종료 + 가족/지인에게 공유 + 112/은행 문의", score:+20,
+         feedback:"정답이에요. 고립 지시는 매우 위험한 신호입니다.",
+         why:"고립시키면 피해를 키우기 쉬워요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"이건 위험해요. 통화 끊고 가족에게 바로 연락하겠습니다."},
+        {text:"무서우니 지시대로 이동한다", score:-20,
+         feedback:"위험해요. 고립은 사기(보이스피싱) 피해를 크게 만들어요.",
+         why:"ATM/현금화로 이어질 수 있어요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다… 혼자 있는 곳으로 이동할게요."}
+      ]},
+    {type:"line",from:"other",text:"지금 ATM으로 가서 현금 인출 후 안내 계좌로 입금하세요."},
+    {type:"q",prompt:"ATM/현금 인출 지시가 나오면?",
+      after:{ good:["지금 안 하면 책임을 물을 겁니다."], bad:["네. 인출 후 바로 입금하세요."] },
+      choices:[
+        {text:"즉시 중단 + 112 또는 금융기관 고객센터에 신고/상담", score:+20,
+         feedback:"정답이에요. ATM 지시는 매우 위험합니다.",
+         why:"현금화는 추적/회수가 어렵습니다.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"ATM 지시는 못 따릅니다. 신고하고 상담하겠습니다."},
+        {text:"지시대로 현금을 인출한다", score:-20,
+         feedback:"매우 위험해요. 현금화는 회수 어려워요.",
+         why:"강요/압박으로 피해를 키웁니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다. ATM으로 가겠습니다."}
+      ]},
+    {type:"line",from:"other",text:"지금부터 통화 끊지 말고, 주변에 말하면 처벌받습니다."},
+    {type:"q",prompt:"‘통화 끊지마/주변에 말하지마’ 협박이면?",
+      after:{ good:["…(회피)"], bad:["좋아요. 그럼 계속 진행합니다."] },
+      choices:[
+        {text:"즉시 종료 + 주변에 알리고 도움 요청", score:+20,
+         feedback:"정답이에요. 비밀 강요는 사기(피싱) 신호예요.",
+         why:"검증을 막기 위한 수법입니다.",
+         vector:V(+2,0,0,+2,0,+2), reply:"협박은 응하지 않겠습니다. 끊고 주변에 알리겠습니다."},
+        {text:"비밀로 하고 계속 따른다", score:-20,
+         feedback:"위험해요. 비밀 유지로 고립되면 피해가 커집니다.",
+         why:"가족/지인 도움을 차단하려는 목적이에요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다… 아무한테도 말 안 할게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"ATM에서 현금이 안 나오면 상품권(기프트카드)으로 바꿔서 코드 보내세요."},
+    {type:"q",prompt:"현금 대신 상품권/기프트카드 구매를 지시하면?",
+      after:{ good:["현금이든 상품권이든 상관없어요. 지금 하세요."], bad:["네 코드만 보내주시면 됩니다."] },
+      choices:[
+        {text:"즉시 중단 + 통화 종료 + 112/은행에 신고", score:+20,
+         feedback:"정답이에요. 상품권은 회수가 매우 어렵고 사기에서 자주 사용됩니다.",
+         why:"코드를 보내는 순간 현금처럼 탈취됩니다.",
+         vector:V(+2,0,+2,+2,+2,+2), reply:"상품권 지시는 사기입니다. 통화 끊고 신고하겠습니다."},
+        {text:"지시대로 상품권을 산다", score:-20,
+         feedback:"매우 위험해요. 상품권 코드는 회수가 거의 불가능해요.",
+         why:"사기는 현금화 수단을 바꿔가며 계속 요구합니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"알겠습니다. 상품권으로 하겠습니다."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"지금 위치 공유 켜고, 택시 타서 제가 말하는 곳으로 이동하세요. 통화는 유지."},
+    {type:"q",prompt:"위치 공유/이동 지시로 통제하려 하면?",
+      after:{ good:["지시 불응하면 더 큰 불이익이 있습니다."], bad:["좋습니다. 이동하면서 계속 안내하겠습니다."] },
+      choices:[
+        {text:"즉시 종료 + 가족/지인에게 공유 + 도움 요청", score:+20,
+         feedback:"정답이에요. 위치/이동 통제는 고립을 강화하는 매우 위험한 신호입니다.",
+         why:"통제를 강화해 현금화/송금 피해를 키우려는 목적이에요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"이동/위치 공유는 못 합니다. 통화 끊고 주변에 알릴게요."},
+        {text:"무서워서 따른다", score:-20,
+         feedback:"위험해요. 통제에 따라갈수록 피해가 커질 수 있어요.",
+         why:"고립과 통제는 보이스피싱의 핵심 수법입니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다… 이동하겠습니다."}
+      ]}
+  ]
+};
+
+window.SCENARIOS.exp_c_loan_refi_rate = {
+  type:"call",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"대출 저금리 전환(보이스피싱)",
+  incoming:{ name:"OO저축은행 상담센터", number:"02-77XX-3X98" },
+  voiceUrl: "https://koreapolkim.github.io/vv/dae.mp3",
+  keyPoints:["대출 전화는 끊고 공식 앱/대표번호 확인", "원격/접근성 권한 요구는 즉시 중단", "상환금/수수료/안전계좌 요구는 100% 위험"],
+  oneLiner:"저금리 전환 전화? 끊고 공식 채널 확인이 정답!",
+  steps:[
+    {type:"line",from:"other",text:"고객님 저금리 전환 사전승인 됐습니다. 오늘만 가능해요."},
+    {type:"q",prompt:"대출 전환을 전화로 ‘오늘만’ 압박하면?",
+      after:{ good:["지금 안 하면 승인 취소돼요. (압박)"], bad:["좋아요. 바로 진행하겠습니다."] },
+      choices:[
+        {text:"통화 끊고 은행/금융사 공식 앱/대표번호로 확인", score:+20,
+         feedback:"정답이에요. 대출은 공식 채널로 직접 확인해야 안전해요.",
+         why:"압박 + 전화 진행은 사기 가능성이 커요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"전화로는 진행 안 해요. 끊고 공식 경로로 확인할게요."},
+        {text:"기회니까 전화로 바로 진행", score:-20,
+         feedback:"위험해요. 원격/설치/상환금 요구로 이어질 수 있어요.",
+         why:"급하게 만들고 통제하는 것이 목적입니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"네. 전화로 진행할게요."}
+      ]},
+    {type:"line",from:"other",text:"문자로 링크 보내드릴게요. 들어가서 신청 누르세요."},
+    {type:"q",prompt:"문자 링크로 진행하라고 하면?",
+      after:{ good:["아니 링크로 해야 빨라요…"], bad:["네 링크 클릭 후 진행해주세요."] },
+      choices:[
+        {text:"링크 누르지 않고 공식 앱/홈페이지에서 직접 확인", score:+20,
+         feedback:"정답이에요. 링크는 가짜 화면일 수 있어요.",
+         why:"링크 클릭이 설치/권한 유도로 이어질 수 있어요.",
+         vector:V(+2,+2,0,+2,0,+2), reply:"링크는 안 누르고 공식 앱에서 확인할게요."},
+        {text:"링크 클릭해서 진행", score:-20,
+         feedback:"위험해요. 클릭은 위험 단계로 이어질 수 있어요.",
+         why:"가짜 로그인/원격앱 설치 유도 가능해요.",
+         vector:V(-2,-2,0,-2,-1,-2), reply:"링크 들어가서 진행할게요."}
+      ]},
+    {type:"line",from:"other",text:"원격앱 설치하고 접근성 권한만 허용하면 제가 빠르게 처리해드릴게요."},
+    {type:"q",prompt:"원격/접근성 권한 요구가 나오면?",
+      after:{ good:["그럼 진행이 어려운데…"], bad:["네 권한 허용 후 제가 처리하겠습니다."] },
+      choices:[
+        {text:"즉시 중단 + 차단 + 공식 채널 확인", score:+20,
+         feedback:"정답이에요. 원격/접근성은 매우 위험합니다.",
+         why:"휴대폰 조작/인증 탈취/송금 피해로 이어질 수 있어요.",
+         vector:V(+2,+2,+2,+2,+2,+2), reply:"원격/접근성은 절대 안 해요. 중단할게요."},
+        {text:"편하니 허용한다", score:-20,
+         feedback:"매우 위험해요. 권한 허용은 피해로 직행할 수 있어요.",
+         why:"사기에서 원격/접근성은 핵심 수단입니다.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"알겠어요. 권한 허용할게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"전환하려면 기존 대출 ‘상환금’부터 보내야 합니다. 안전계좌로 보내세요."},
+    {type:"q",prompt:"기존 대출 상환금/수수료를 먼저 보내라고 하면?",
+      after:{ good:["안 보내면 전환이 불가합니다. 지금 보내세요."], bad:["네 상환금 보내면 전환됩니다."] },
+      choices:[
+        {text:"즉시 거절 + 통화 종료 + 금융사 공식 채널로 확인", score:+20,
+         feedback:"정답이에요. 선상환/수수료 선송금은 매우 흔한 대출 사기 패턴입니다.",
+         why:"‘안전계좌’는 사기에서 자주 쓰이는 키워드예요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"선송금은 못 합니다. 끊고 공식 경로로 확인할게요."},
+        {text:"전환하려고 송금한다", score:-20,
+         feedback:"매우 위험해요. 송금 후 추가 요구가 이어질 수 있어요.",
+         why:"선송금은 회수가 어렵고 피해가 큽니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"그럼 상환금 먼저 보내겠습니다."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"본인확인 위해 공동인증서/보안카드 사진을 찍어 보내주세요."},
+    {type:"q",prompt:"공동인증서/보안카드/신분증 등 사진 제출을 요구하면?",
+      after:{ good:["이거 없으면 진행이 안 돼요."], bad:["네 사진 보내주시면 처리됩니다."] },
+      choices:[
+        {text:"절대 보내지 않고 종료 + 공식 채널에서만 본인확인", score:+20,
+         feedback:"정답이에요. 인증수단 사진 제출은 계정 탈취로 직결됩니다.",
+         why:"인증수단은 ‘본인만’ 보관/사용해야 합니다.",
+         vector:V(+2,+2,+2,+2,+2,+2), reply:"인증수단 사진은 못 보내요. 공식 채널로만 확인할게요."},
+        {text:"진행하려고 보낸다", score:-20,
+         feedback:"매우 위험해요. 인증수단이 넘어가면 금융 피해로 이어질 수 있어요.",
+         why:"사기는 인증수단을 확보해 이체/대출을 시도합니다.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"그럼 사진 보내드릴게요."}
+      ]}
+  ]
+};
+
+/* 카드 배송 */
+window.SCENARIOS.exp_c_post_card = {
+  type:"call",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  voiceUrl: "",
+  title:"우체국 사칭 카드 배송(보이스피싱)",
+  incoming:{ name:"우체국 카드배송센터", number:"1588-0000" },
+  keyPoints:[
+    "전화로 ‘카드 배송’이라며 개인정보/인증을 요구하면 의심",
+    "문자로 보내는 링크(주소 URL)는 누르지 말고 공식 채널로 확인",
+    "인증번호(OTP)·앱 설치·권한/원격 요구는 즉시 중단"
+  ],
+  oneLiner:"‘카드 배송 확인’ 전화가 오면 끊고, 카드사/우체국 공식 번호로 직접 확인하세요.",
+  steps:[
+    {type:"line",from:"other",text:"안녕하세요. 우체국 카드배송센터입니다. 고객님 카드(재발급)가 오늘 배송 예정인데요."},
+    {type:"line",from:"other",text:"부재중이실 수 있어서 본인확인 및 수령장소 확인이 필요합니다."},
+    {type:"q",prompt:"‘우체국 카드배송센터’라며 전화로 확인을 요구하면 가장 먼저 무엇을 해야 할까?",
+      after:{
+        good:["아… 그냥 여기서 확인하면 바로 끝나는데요. (재촉)","시간이 없으시면 문자로 링크 보내드릴까요?"],
+        bad:["좋습니다. 그럼 제가 안내하는 대로 진행하시면 됩니다. 끊지 마세요."]
+      },
+      choices:[
+        {text:"통화 끊고 우체국/카드사 ‘공식 대표번호’로 다시 확인(콜백)", score:+20,
+         feedback:"정답이에요. 발신번호는 조작될 수 있어요. 내가 직접 공식 번호로 확인(검증)해야 안전해요.",
+         why:"사기(피싱)는 ‘지금 여기서 해결’하게 만들어 검증을 막으려 해요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"확인은 끊고 공식 대표번호로 다시 확인할게요."},
+        {text:"상대가 우체국이라니 믿고 안내대로 진행", score:-20,
+         feedback:"위험해요. 기관/배송센터 사칭은 매우 흔하고, 이후 개인정보/인증/링크로 이어질 수 있어요.",
+         why:"‘공식 기관’처럼 말해도 실제 확인(검증) 없이는 믿으면 안 돼요.",
+         vector:V(-2,0,0,-2,-1,-2), reply:"네, 안내대로 진행할게요."}
+      ]},
+    {type:"line",from:"other",text:"확인을 위해 성함이랑 생년월일, 그리고 휴대폰 인증을 진행하겠습니다."},
+    {type:"line",from:"other",text:"곧 문자로 인증번호(OTP)가 갈 건데, 그 번호를 불러주시면 됩니다."},
+    {type:"q",prompt:"전화에서 ‘문자 인증번호(OTP) 불러달라’고 하면?",
+      after:{
+        good:["아니… 배송 확인인데 OTP가 왜 필요하죠? (당황)","그럼… 문자로 링크를 보내드릴게요. 그걸로 확인하세요."],
+        bad:["맞습니다. 인증번호만 알려주시면 바로 처리됩니다. 빨리 불러주세요."]
+      },
+      choices:[
+        {text:"인증번호(OTP) 공유 거절 + 통화 종료 + 공식 채널 확인", score:+20,
+         feedback:"정답이에요. OTP는 ‘내가 직접’ 입력하는 용도예요. 남에게 말하면 위험해요.",
+         why:"OTP를 넘기면 로그인/결제/인증을 상대가 대신 처리할 수 있어요.",
+         vector:V(+2,0,+2,+2,0,+2), reply:"OTP는 못 알려드려요. 끊고 공식 번호로 확인하겠습니다."},
+        {text:"배송 확인이니 OTP 정도는 알려준다", score:-20,
+         feedback:"매우 위험해요. OTP는 금융/결제/로그인에 사용될 수 있어요.",
+         why:"‘배송’은 미끼이고 OTP가 핵심 공격 포인트일 수 있어요.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"네, OTP 오면 불러드릴게요."}
+      ]},
+    {type:"line",from:"other",text:"그럼 문자로 ‘수령장소 확인 링크’를 보내드릴게요. 들어가서 확인 버튼만 누르시면 됩니다."},
+    {type:"line",from:"other",text:"링크 접속이 안 되면 ‘배송확인 앱’ 설치가 필요할 수도 있습니다."},
+    {type:"q",prompt:"전화로 링크 클릭/앱 설치를 유도하면 어떻게 해야 할까?",
+      after:{
+        good:["아… 왜 그렇게까지 하시죠? (압박)","그럼 배송이 지연될 수 있는데요…"],
+        bad:["네. 링크 들어가서 진행하시고, 필요하면 앱 설치까지 해주세요."]
+      },
+      choices:[
+        {text:"링크 클릭/설치 거절 + 공식 앱/홈페이지에서 직접 확인", score:+20,
+         feedback:"정답이에요. 링크/설치 유도는 사기(피싱)에서 매우 위험한 단계예요.",
+         why:"악성앱 설치/권한 허용으로 인증번호 가로채기, 금융앱 조작이 가능해요.",
+         vector:V(+2,+2,+2,+2,0,+2), reply:"링크/설치는 안 합니다. 공식 앱/홈페이지에서 직접 확인할게요."},
+        {text:"일단 링크만 눌러보고, 앱 설치는 나중에 판단", score:-10,
+         feedback:"위험해요. ‘한 번 클릭’이 사기(피싱)의 시작일 수 있어요.",
+         why:"가짜 사이트에서 추가 설치/권한/결제로 유도할 수 있어요.",
+         vector:V(0,-1,0,-1,-1,-1), reply:"링크만 눌러보고 판단해볼게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"배송비가 미납이라 3,500원 결제가 필요합니다. 문자로 결제 링크 보내드릴게요."},
+    {type:"q",prompt:"카드 배송이라며 ‘배송비 결제 링크’로 유도하면?",
+      after:{ good:["지금 결제 안 하면 반송돼요. (압박)"], bad:["네 링크로 결제만 하시면 됩니다."] },
+      choices:[
+        {text:"결제 링크 거절 + 우체국/카드사 공식 고객센터로 확인", score:+20,
+         feedback:"정답이에요. ‘배송비 결제 링크’는 피싱/도용으로 이어질 수 있어요.",
+         why:"공식 배송 절차는 내가 직접 공식 채널에서 확인해야 안전해요.",
+         vector:V(+2,+2,0,+2,+2,+2), reply:"링크 결제는 안 합니다. 공식 고객센터로 확인할게요."},
+        {text:"소액이라 링크로 결제한다", score:-20,
+         feedback:"위험해요. 소액 결제로 시작해 카드정보 탈취/추가 결제로 이어질 수 있어요.",
+         why:"사기는 ‘소액’으로 경계를 낮춥니다.",
+         vector:V(-2,-2,0,-2,-2,-2), reply:"소액이니 링크로 결제할게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"확인을 위해 신분증 사진을 찍어 보내주세요. 배송 기사에게 전달해야 합니다."},
+    {type:"q",prompt:"배송 확인이라며 신분증/민감정보 사진 제출을 요구하면?",
+      after:{ good:["없으면 배송이 불가합니다."], bad:["네 사진 보내주시면 처리됩니다."] },
+      choices:[
+        {text:"제출 거절 + 공식 채널로만 신원 확인", score:+20,
+         feedback:"정답이에요. 배송 확인에 신분증 사진 제출은 매우 비정상입니다.",
+         why:"신분증은 범죄에 악용될 수 있어요.",
+         vector:V(+2,+2,+2,+2,0,+2), reply:"신분증 사진은 못 보냅니다. 공식 채널로 확인할게요."},
+        {text:"배송 때문이니 보낸다", score:-20,
+         feedback:"위험해요. 신분증 정보는 회수하기 어렵고 악용될 수 있어요.",
+         why:"사기는 ‘배송’처럼 그럴듯한 명목으로 정보를 요구합니다.",
+         vector:V(-2,-2,-2,-2,-2,-2), reply:"그럼 신분증 사진 보내드릴게요."}
+      ]}
+  ]
+};
+
+/* 대리구매 */
+window.SCENARIOS.exp_c_noshow_dup = {
+  type:"call",
+  speedMs: window.DIALOG_FLOW_SPEED_MS,
+  title:"노쇼/대리구매(보이스피싱)",
+  incoming:{ name:"단체예약 고객 ", number:"010-82XX-09X8" },
+  voiceUrl: "https://koreapolkim.github.io/vv/no.mp3",
+  keyPoints:["단체예약 미끼 → 대리결제 요구는 위험", "공문/서류로 믿게 해도 ‘대리결제’는 거절", "통화 끊고 공식번호로 확인(콜백)"],
+  oneLiner:"단체예약이 와도 ‘대리결제’ 요구는 즉시 거절하고 콜백 확인!",
+  steps:[
+    {type:"line",from:"other",text:"사장님, 오늘 저녁 단체 예약 30명 가능할까요?"},
+    {type:"line",from:"other",text:"대신 물품(주류/케이크) 결제만 먼저 부탁드려요. 제가 바로 송금할게요."},
+    {type:"q",prompt:"단체예약을 미끼로 ‘대리결제/선결제’를 요구하면?",
+      after:{ good:["아니 예약도 확정인데… 왜 못 해주시죠? 지금 급해요."], bad:["좋습니다. 제가 계좌/결제 링크 드릴게요."] },
+      choices:[
+        {text:"대리결제는 거절하고 통화 끊고 공식 채널로 확인(콜백)", score:+20,
+         feedback:"정답이에요. 대리결제는 대표적인 사기 패턴입니다.",
+         why:"내 돈이 먼저 나가고 돌려받지 못하는 경우가 많아요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"대리결제는 못 합니다. 통화 끊고 확인 후 연락드릴게요."},
+        {text:"예약이 크니 믿고 결제해준다", score:-20,
+         feedback:"위험해요. 큰 예약으로 믿게 만든 뒤 결제를 유도합니다.",
+         why:"‘곧 송금’은 지켜지지 않는 경우가 많아요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"알겠습니다. 결제 어떻게 하면 될까요?"}
+      ]},
+    {type:"line",from:"other",text:"공문 보내드릴게요. 이거 보시면 믿으실 거예요."},
+    {type:"q",prompt:"공문/서류를 보내며 믿으라고 하면?",
+      after:{ good:["공문 보냈잖아요… 왜 이렇게 의심하세요?"], bad:["네 공문 확인하셨으면 결제 진행 부탁드립니다."] },
+      choices:[
+        {text:"공문이 와도 대리결제는 거절 + 업체/기관에 직접 확인", score:+20,
+         feedback:"정답이에요. 공문은 위조 가능하며 ‘대리결제’ 자체가 위험합니다.",
+         why:"진짜인지 확인은 ‘내가 직접’ 공식 채널로 해야 해요.",
+         vector:V(+2,0,0,+2,+2,+2), reply:"공문이 와도 결제는 못 합니다. 공식 번호로 확인하겠습니다."},
+        {text:"공문이니 신뢰하고 결제한다", score:-20,
+         feedback:"위험해요. 공문을 위조해 신뢰를 얻는 경우가 있어요.",
+         why:"결제 유도는 핵심 피해 구간입니다.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"공문 확인했어요. 결제 진행할게요."}
+      ]},
+    {type:"line",from:"other",text:"지금 안 되면 예약 취소합니다. 빨리 처리해주세요."},
+    {type:"q",prompt:"‘지금 당장’ 취소 협박으로 압박하면?",
+      after:{ good:["알겠어요… 그럼 취소할게요. (회피)"], bad:["네. 그럼 지금 바로 결제해 주세요."] },
+      choices:[
+        {text:"압박에도 응하지 않고 중단 + 콜백 확인", score:+20,
+         feedback:"정답이에요. 압박은 판단을 흐리게 하는 신호입니다.",
+         why:"급하게 만들수록 사기(피싱) 가능성이 커요.",
+         vector:V(+2,0,0,+2,0,+2), reply:"압박하는 거래는 진행 못 해요. 여기까지 하겠습니다."},
+        {text:"취소될까 봐 바로 결제한다", score:-20,
+         feedback:"위험해요. 압박에 흔들리면 피해로 이어질 수 있어요.",
+         why:"‘지금 당장’은 사기에서 자주 쓰는 말이에요.",
+         vector:V(-2,0,0,-2,-2,-2), reply:"그럼 지금 결제할게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"카드번호랑 유효기간만 알려주시면 제가 대신 결제할게요."},
+    {type:"q",prompt:"전화로 카드정보 제공을 요구하면?",
+      after:{ good:["전화가 더 빨라요. 불러주세요."], bad:["네 카드정보만 주시면 됩니다."] },
+      choices:[
+        {text:"카드정보 제공 거절 + 통화 종료 + 공식 확인", score:+20,
+         feedback:"정답이에요. 전화로 카드정보 요구는 매우 위험합니다.",
+         why:"카드정보 제공은 도용 결제로 이어질 수 있어요.",
+         vector:V(+2,0,+2,+2,+2,+2), reply:"카드정보는 못 드립니다. 끊고 확인하겠습니다."},
+        {text:"편하니까 불러준다", score:-20,
+         feedback:"매우 위험해요. 카드정보는 절대 전화로 전달하면 안 돼요.",
+         why:"사기는 ‘대신 처리’를 내세워 정보를 빼갑니다.",
+         vector:V(-2,0,-2,-2,-2,-2), reply:"그럼 불러드릴게요."}
+      ]},
+    /* 두문제 추가 */
+    {type:"line",from:"other",text:"문자 결제 링크 드릴게요. 결제 후 캡처 보내주세요."},
+    {type:"q",prompt:"문자 링크 결제와 캡처 제출을 요구하면?",
+      after:{ good:["지금 링크로만 됩니다. 빨리요."], bad:["네 링크로 결제 후 캡처 주세요."] },
+      choices:[
+        {text:"링크 결제 거절 + 공식 채널로만 확인", score:+20,
+         feedback:"정답이에요. 링크 결제 유도는 피싱/사기에서 매우 흔합니다.",
+         why:"가짜 결제 페이지로 카드정보를 탈취할 수 있어요.",
+         vector:V(+2,+2,0,+2,+2,+2), reply:"링크 결제는 안 합니다. 공식 경로로만 확인할게요."},
+        {text:"급하니 링크로 결제한다", score:-20,
+         feedback:"위험해요. 링크 결제는 도용 위험이 큽니다.",
+         why:"사기는 ‘지금만’이라며 클릭을 유도해요.",
+         vector:V(-2,-2,0,-2,-2,-2), reply:"그럼 링크로 결제할게요."}
+      ]}
+  ]
+};
+
+</script>
+</body>
+</html>
+
+
+
